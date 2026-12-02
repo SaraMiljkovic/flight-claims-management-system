@@ -200,8 +200,8 @@ The table below maps each mandatory requirement to the corresponding WBS task ID
 
 1. Review the specification using the six questions in the assignment README.
 2. Confirm whether the specification will be modified.
-3. Define the WBS with at least three levels.
-4. Map every Must requirement to at least one WBS task.
+3. Review the WBS hierarchy and leaf-task granularity with the team.
+4. Confirm the requirements-to-WBS mappings in section 7 against the approved WBS.
 5. Estimate durations, dependencies and resources.
 6. Prepare PERT estimates for uncertain tasks, especially FR-24 / BR-06.
 7. Review the requirements-to-WBS mapping with the team before finalizing P1.
