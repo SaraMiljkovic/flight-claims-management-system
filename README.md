@@ -50,3 +50,19 @@ Official specification:
 
 The core coursework consists of design deliverables.
 Implementation is optional only for the API bonus associated with P6.
+
+## Specification Decision
+
+Decision: Do not modify the official requirements specification.
+
+Rationale:
+The supplied specification provides the scope, functional and
+non-functional requirements, business rules, claim lifecycle,
+and release boundaries needed for R1 planning.
+
+The team will use the official specification as its baseline.
+The WBS refinements clarify planned tasks; they do not
+change the requirements themselves.
+
+Pending verification:
+Confirm the latest official specification version in eclass.
