@@ -1,56 +1,56 @@
- 4.1.1, 4.1.5 |
+
 # Requirements Analysis — R1
- 4.1.2 |
+
 ## Flight Claims Management System
- 4.1.3, 4.6.1 |
+
 **Course:** Design and Development of Information Systems  
 **University:** University of West Attica  
 **Source:** 6_flight_claims_requirements.pdf  
 **Scope:** Release 1 (R1 — MVP)  
-**Status:** Initial requirements review; WBS mapping recorded
- 4.1.4, 4.1.5 |
+**Status:** Initial requirements review
+
 ---
- 4.2.1, 4.2.4 |
+
 ## 1. Purpose
- 4.2.2 |
+
 This document organizes the mandatory functional requirements of the Flight Claims Management System for Release 1 (R1).
- 4.2.3 |
+
 It supports:
 - Requirements traceability.
 - Work Breakdown Structure (WBS) preparation.
 - Mapping functional requirements to user stories.
 - Identification of business rules and dependencies.
 - Verification that all Must requirements are covered.
- 4.2.4, 4.2.5 |
+
 The requirements are taken from Section 4 of the official specification.
- 4.3.1, 4.3.5 |
+
 R1 includes all Must functional requirements and the non-functional requirements applicable to R1, as defined in Sections 3 and 8.
- 4.3.2 |
+
 ## 2. Requirements Classification
- 4.3.3, 4.3.5, 4.6.1–4.6.3 |
+
 Requirements are prioritized using the MoSCoW method:
- 4.3.4, 4.3.5 |
+
 | Priority | Meaning | Planned Release |
 |----------|---------|-----------------|
 | Must (M) | Mandatory functionality | R1 |
 | Should (S) | Important functionality | R2 |
 | Could (C) | Optional functionality | R3 |
- 4.4.1–4.4.4 |
+
 This document focuses on the 18 Must functional requirements of R1.
- 4.5.1 |
+
 ## 3. Mandatory Functional Requirements
- 4.5.2 |
+
 ### 3.1 Access and User Accounts
- 4.5.3 |
+
 | ID | Requirement Description | Related Rules | User Story | WBS Task |
 |----|-------------------------|---------------|------------|----------|
 | FR-01 | Users authenticate using email and password. | NFR-07 | Story 11 | 4.1.1, 4.1.5 |
 | FR-02 | The system enforces role-based access control for all six user roles. | FR-03, NFR-09 | Story 10 | 4.1.2 |
 | FR-03 | Passengers access only their own claims. Finance accesses only permitted approved or paid claims, without attachments or messages. IBAN is visible only to Finance and the claim's passenger. | NFR-09 | Stories 2, 14 | 4.1.3, 4.6.1 |
 | FR-04 | Administrators manage staff accounts, roles and teams. Each team must retain at least two active senior reviewers. Passengers register themselves. | BR-06 | Story 10 | 4.1.4, 4.1.5 |
- 4.7.1, 4.7.2 |
+
 ### 3.2 Claim Submission and Passenger Portal
- 4.7.2, 4.7.3 |
+
 | ID | Requirement Description | Related Rules | User Story | WBS Task |
 |----|-------------------------|---------------|------------|----------|
 | FR-10 | Passengers submit claims containing PNR, flight number, flight date, claim type, description, beneficiary name and IBAN. | FR-03, NFR-09 | Story 1 | 4.2.1, 4.2.4 |
@@ -200,8 +200,8 @@ The table below maps each mandatory requirement to the corresponding WBS task ID
 
 1. Review the specification using the six questions in the assignment README.
 2. Confirm whether the specification will be modified.
-3. Review the WBS hierarchy and leaf-task granularity with the team.
-4. Confirm the requirements-to-WBS mappings in section 7 against the approved WBS.
+3. Review the WBS hierarchy, task granularity and owner/deliverable assignments with the team.
+4. Confirm each FR-to-WBS mapping against the finalized WBS.
 5. Estimate durations, dependencies and resources.
 6. Prepare PERT estimates for uncertain tasks, especially FR-24 / BR-06.
 7. Review the requirements-to-WBS mapping with the team before finalizing P1.
