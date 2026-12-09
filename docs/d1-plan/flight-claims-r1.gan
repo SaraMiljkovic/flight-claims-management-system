@@ -1,0 +1,463 @@
+<?xml version="1.0" encoding="UTF-8"?><project name="Flight Claims Management System — R1" company="" webLink="http://" view-date="2026-12-27" view-index="0" gantt-divider-location="349" resource-divider-location="300" version="3.3.3330" locale="en_US">
+    <description/>
+    <view zooming-state="default:6" id="gantt-chart">
+        <field id="tpd3" name="Name" width="198" order="0"/>
+        <field id="tpd4" name="Begin date" width="75" order="1"/>
+        <field id="tpd5" name="End date" width="75" order="2"/>
+        <field id="tpd15" name="Notes" width="20" order="3"/>
+        <option id="filter.completedTasks" value="false"/>
+        <option id="filter.dueTodayTasks" value="false"/>
+        <option id="filter.overdueTasks" value="false"/>
+        <option id="filter.inProgressTodayTasks" value="false"/>
+    </view>
+    <view id="resource-table">
+        <field id="0" name="Name" width="199" order="0"/>
+        <field id="1" name="Default role" width="82" order="1"/>
+    </view>
+    <!-- -->
+    <calendars>
+        <day-types>
+            <day-type id="0"/>
+            <day-type id="1"/>
+            <default-week id="1" name="default" sun="1" mon="0" tue="0" wed="0" thu="0" fri="0" sat="1"/>
+            <only-show-weekends value="false"/>
+            <overriden-day-types/>
+            <days/>
+        </day-types>
+    </calendars>
+    <tasks empty-milestones="true">
+        <taskproperties>
+            <taskproperty id="tpd0" name="type" type="default" valuetype="icon"/>
+            <taskproperty id="tpd1" name="priority" type="default" valuetype="icon"/>
+            <taskproperty id="tpd2" name="info" type="default" valuetype="icon"/>
+            <taskproperty id="tpd3" name="name" type="default" valuetype="text"/>
+            <taskproperty id="tpd4" name="begindate" type="default" valuetype="date"/>
+            <taskproperty id="tpd5" name="enddate" type="default" valuetype="date"/>
+            <taskproperty id="tpd6" name="duration" type="default" valuetype="int"/>
+            <taskproperty id="tpd7" name="completion" type="default" valuetype="int"/>
+            <taskproperty id="tpd8" name="coordinator" type="default" valuetype="text"/>
+            <taskproperty id="tpd9" name="predecessorsr" type="default" valuetype="text"/>
+        </taskproperties>
+        <task id="0" uid="e1eef331eca54eb5bc407257bf9d1643" name="1. Project Management" meeting="false" start="2026-12-09" duration="36" complete="0" expand="true">
+            <task id="1" uid="640d3f04535942408afaea901dd6ed2a" name="1.1 Planning and Coordination" meeting="false" start="2026-12-09" duration="4" complete="0" expand="true">
+                <task id="2" uid="261f8d37eaf84054a9f9e139e74de933" name="1.1.1 Review R1 requirements and scope" meeting="false" start="2026-12-09" duration="1" complete="0" expand="true">
+                    <depend id="3" type="2" difference="0" hardness="Strong"/>
+                </task>
+                <task id="3" uid="ae19252e06924626a9ebc71864ef3336" name="1.1.2 Prepare WBS and resource allocation" meeting="false" start="2026-12-10" duration="2" complete="0" expand="true">
+                    <depend id="4" type="2" difference="0" hardness="Strong"/>
+                </task>
+                <task id="4" uid="47714c8a253d43eda7554b26f2a0b106" name="1.1.3 Estimate tasks and establish schedule" meeting="false" start="2026-12-14" duration="1" complete="0" expand="true">
+                    <depend id="5" type="2" difference="0" hardness="Strong"/>
+                </task>
+                <task id="5" uid="aa695be9e6d848c3ba3366b81ec1de49" name="M1: R1 Plan &amp; WBS Approved" meeting="true" start="2026-12-15" duration="0" complete="0" expand="true">
+                    <depend id="7" type="2" difference="0" hardness="Strong"/>
+                    <depend id="12" type="2" difference="0" hardness="Strong"/>
+                    <depend id="17" type="2" difference="0" hardness="Strong"/>
+                    <depend id="23" type="2" difference="0" hardness="Strong"/>
+                </task>
+            </task>
+            <task id="6" uid="752c2a2cfce34a88b317cbb24566587f" name="1.2 Monitoring and Risk Management" meeting="false" start="2026-12-15" duration="32" complete="0" expand="true">
+                <task id="7" uid="c4baa77238ec43a4b41d2824d73048f3" name="1.2.1 Identify and assess project risks" meeting="false" start="2026-12-15" duration="2" complete="0" expand="true">
+                    <depend id="8" type="2" difference="0" hardness="Strong"/>
+                </task>
+                <task id="8" uid="2126df30ebe840f88c915396fbe46da0" name="1.2.2 Monitor project progress and dependencies" meeting="false" start="2026-12-17" duration="28" complete="0" expand="true">
+                    <depend id="9" type="2" difference="0" hardness="Strong"/>
+                </task>
+                <task id="9" uid="9be6637cd5cf485e9d04250f3e3f9b05" name="1.2.3 Coordinate R1 acceptance and scope decisions" meeting="false" start="2027-01-26" duration="2" complete="0" expand="true"/>
+            </task>
+        </task>
+        <task id="10" uid="c874923cfc4040fb8dd5d32ed5a6e75e" name="2. System Design" meeting="false" start="2026-12-15" duration="9" complete="0" expand="true">
+            <task id="11" uid="65f303d2d34640909ced8be56a5b9da2" name="2.1 Architecture Design" meeting="false" start="2026-12-15" duration="6" complete="0" expand="true">
+                <task id="12" uid="a437982df298473a8715ef1e87687c7e" name="2.1.1 Define system architecture" meeting="false" start="2026-12-15" duration="2" complete="0" expand="true">
+                    <depend id="13" type="2" difference="0" hardness="Strong"/>
+                </task>
+                <task id="13" uid="e064644d639745b6a918173daa88c9a3" name="2.1.2 Design the relational database" meeting="false" start="2026-12-17" duration="2" complete="0" expand="true">
+                    <depend id="14" type="2" difference="0" hardness="Strong"/>
+                    <depend id="19" type="2" difference="0" hardness="Strong"/>
+                </task>
+                <task id="14" uid="b1bd34fde97240c795bb7664d0f89afd" name="2.1.3 Define authorization and IBAN protection design" meeting="false" start="2026-12-21" duration="2" complete="0" expand="true">
+                    <depend id="16" type="2" difference="0" hardness="Strong"/>
+                </task>
+            </task>
+            <task id="15" uid="bf0c6694b82943fea0b59a7d7e5b9a0b" name="2.2 Functional and Interface Design" meeting="false" start="2026-12-15" duration="9" complete="0" expand="true">
+                <task id="16" uid="169a664d8098417f9fed0558ee1de370" name="2.2.1 Design claim lifecycle and transitions" meeting="false" start="2026-12-23" duration="1" complete="0" expand="true">
+                    <depend id="18" type="2" difference="0" hardness="Strong"/>
+                </task>
+                <task id="18" uid="dcfee900928d4d29b4cdbc06e8ba06b7" name="2.2.2 Design the four-eyes approval workflow" meeting="false" start="2026-12-24" duration="2" complete="0" expand="true">
+                    <depend id="20" type="2" difference="0" hardness="Strong"/>
+                </task>
+                <task id="17" uid="21564d6422b34f9188dfc2269209d6f8" name="2.2.3 Design passenger and staff interfaces" meeting="false" start="2026-12-15" duration="4" complete="0" expand="true">
+                    <depend id="20" type="2" difference="0" hardness="Strong"/>
+                </task>
+                <task id="19" uid="23720a52b75b424fac3c8de410bbe9f5" name="2.2.4 Define internal API and email integration contracts" meeting="false" start="2026-12-21" duration="3" complete="0" expand="true">
+                    <depend id="20" type="2" difference="0" hardness="Strong"/>
+                </task>
+                <task id="20" uid="1afe6b92a0244e2bb3cd6d1ea0995bad" name="M2: System &amp; UI Design Complete" meeting="true" start="2026-12-28" duration="0" complete="0" expand="true">
+                    <depend id="32" type="2" difference="0" hardness="Strong"/>
+                    <depend id="33" type="2" difference="0" hardness="Strong"/>
+                    <depend id="36" type="2" difference="0" hardness="Strong"/>
+                </task>
+            </task>
+        </task>
+        <task id="21" uid="bb1634ffba5c4954acff70eec237bb59" name="3. Infrastructure Setup" meeting="false" start="2026-12-15" duration="12" complete="0" expand="true">
+            <task id="22" uid="d2b3dac98eae45ffacb8c9c468fcfac1" name="3.1 Development Environment" meeting="false" start="2026-12-15" duration="6" complete="0" expand="true">
+                <task id="23" uid="1be07281fb9c465896014319e2acec32" name="3.1.1 Configure development environments" meeting="false" start="2026-12-15" duration="2" complete="0" expand="true">
+                    <depend id="24" type="2" difference="0" hardness="Strong"/>
+                </task>
+                <task id="24" uid="01a06f638a2c4c4badae59bb93ad7b55" name="3.1.2 Configure the relational database" meeting="false" start="2026-12-17" duration="2" complete="0" expand="true">
+                    <depend id="25" type="2" difference="0" hardness="Strong"/>
+                </task>
+                <task id="25" uid="4a0e2eeaeba3406eae67866a3b45e0b6" name="3.1.3 Prepare container configuration" meeting="false" start="2026-12-21" duration="2" complete="0" expand="true">
+                    <depend id="27" type="2" difference="0" hardness="Strong"/>
+                    <depend id="32" type="2" difference="0" hardness="Strong"/>
+                    <depend id="33" type="2" difference="0" hardness="Strong"/>
+                </task>
+            </task>
+            <task id="26" uid="03ee3380b5a041989bcc887e8f961624" name="3.2 Delivery Infrastructure" meeting="false" start="2026-12-23" duration="6" complete="0" expand="true">
+                <task id="27" uid="f1079779de9f42389b67065ae901c284" name="3.2.1 Configure CI pipeline" meeting="false" start="2026-12-23" duration="2" complete="0" expand="true">
+                    <depend id="28" type="2" difference="0" hardness="Strong"/>
+                </task>
+                <task id="28" uid="29e2509712fb4bb4800ceadad3b69106" name="3.2.2 Prepare EU-hosted deployment environment" meeting="false" start="2026-12-25" duration="2" complete="0" expand="true">
+                    <depend id="29" type="2" difference="0" hardness="Strong"/>
+                </task>
+                <task id="29" uid="b10f971b0e1d464b8065cdfc6d9fc68b" name="3.2.3 Configure HTTPS and application secrets" meeting="false" start="2026-12-29" duration="2" complete="0" expand="true">
+                    <depend id="72" type="2" difference="0" hardness="Strong"/>
+                </task>
+            </task>
+        </task>
+        <task id="30" uid="e79a7a438d5b433ea91c31e5cc47f4e2" name="4. R1 Implementation" meeting="false" start="2026-12-28" duration="26" complete="0" expand="true">
+            <task id="31" uid="50c9ea4c61ce49b8acf2c7d53d795660" name="4.1 Authentication and Access Control" meeting="false" start="2026-12-28" duration="4" complete="0" expand="true">
+                <task id="32" uid="abd40a0296d34c5a95b9e0e1fa9b3c23" name="4.1.1 Implement email/password authentication" meeting="false" start="2026-12-28" duration="2" complete="0" expand="true">
+                    <depend id="35" type="2" difference="0" hardness="Strong"/>
+                    <depend id="36" type="2" difference="0" hardness="Strong"/>
+                </task>
+                <task id="33" uid="e6ca37eea079419fb2673892601dee23" name="4.1.2 Implement role-based authorization" meeting="false" start="2026-12-28" duration="2" complete="0" expand="true">
+                    <depend id="34" type="2" difference="0" hardness="Strong"/>
+                </task>
+                <task id="34" uid="c9a96c33e7a7429e9093db8f81439325" name="4.1.3 Enforce claim visibility and IBAN access restrictions" meeting="false" start="2026-12-30" duration="2" complete="0" expand="true">
+                    <depend id="45" type="2" difference="0" hardness="Strong"/>
+                </task>
+                <task id="35" uid="1c2506c2a3504db8b14473ee0314d72c" name="4.1.4 Implement staff, role and team administration" meeting="false" start="2026-12-30" duration="2" complete="0" expand="true">
+                    <depend id="38" type="2" difference="0" hardness="Strong"/>
+                </task>
+                <task id="36" uid="7d4b70c1ffae492dae85310d8a42a7a7" name="4.1.5 Implement passenger self-registration and account interfaces" meeting="false" start="2026-12-30" duration="2" complete="0" expand="true">
+                    <depend id="41" type="2" difference="0" hardness="Strong"/>
+                </task>
+            </task>
+            <task id="37" uid="3ae2138351a34017938be1c0eb22cde8" name="4.2 Claim Submission and Passenger Portal" meeting="false" start="2027-01-01" duration="16" complete="0" expand="true">
+                <task id="38" uid="d718399f750e41bab3dcc2ca719d5cdb" name="4.2.1 Implement claim submission and field validation" meeting="false" start="2027-01-01" duration="2" complete="0" expand="true">
+                    <depend id="39" type="2" difference="0" hardness="Strong"/>
+                </task>
+                <task id="39" uid="bcea9588e3684c5c972a3398b9832530" name="4.2.2 Implement unique claim numbering and timestamps" meeting="false" start="2027-01-05" duration="1" complete="0" expand="true">
+                    <depend id="40" type="2" difference="0" hardness="Strong"/>
+                </task>
+                <task id="40" uid="85888752eb574d3290d375caf989195d" name="4.2.3 Implement automatic claim routing by type" meeting="false" start="2027-01-06" duration="1" complete="0" expand="true">
+                    <depend id="41" type="2" difference="0" hardness="Strong"/>
+                    <depend id="44" type="2" difference="0" hardness="Strong"/>
+                </task>
+                <task id="41" uid="72f5fe8c6fba4f87a596ae5a8a695c06" name="4.2.4 Build submission and passenger claim-list screens" meeting="false" start="2027-01-07" duration="3" complete="0" expand="true">
+                    <depend id="48" type="2" difference="0" hardness="Strong"/>
+                </task>
+                <task id="42" uid="ef2b6401644c4619a86ec942bbed400a" name="4.2.5 Implement appeal eligibility and automatic senior assignment" meeting="false" start="2027-01-21" duration="2" complete="0" expand="true">
+                    <depend id="64" type="2" difference="0" hardness="Strong"/>
+                </task>
+            </task>
+            <task id="43" uid="6d047aa53f6e43138a1c41b4268e6868" name="4.3 Claim Assignment and Processing" meeting="false" start="2027-01-07" duration="9" complete="0" expand="true">
+                <task id="44" uid="264354b0456e4ace9384c4cbd8dd8357" name="4.3.1 Implement R1 claim queue ordering" meeting="false" start="2027-01-07" duration="1" complete="0" expand="true">
+                    <depend id="45" type="2" difference="0" hardness="Strong"/>
+                    <depend id="47" type="2" difference="0" hardness="Strong"/>
+                </task>
+                <task id="45" uid="799d146c28af497993b1117f55f78420" name="4.3.2 Implement claim ownership and single-owner constraints" meeting="false" start="2027-01-08" duration="2" complete="0" expand="true">
+                    <depend id="46" type="2" difference="0" hardness="Strong"/>
+                </task>
+                <task id="46" uid="85ac446f8d8d4ee4bf5b7bdb7db0552a" name="4.3.3 Implement state transitions, approval limits and rejection" meeting="false" start="2027-01-12" duration="2" complete="0" expand="true">
+                    <depend id="48" type="2" difference="0" hardness="Strong"/>
+                    <depend id="50" type="2" difference="0" hardness="Strong"/>
+                </task>
+                <task id="47" uid="b5c93bf75f3643c5bcd528cefd19e275" name="4.3.4 Implement passenger/staff messaging" meeting="false" start="2027-01-08" duration="2" complete="0" expand="true">
+                    <depend id="55" type="2" difference="0" hardness="Strong"/>
+                </task>
+                <task id="48" uid="1e0dcd2bb12046a49f6f83b3b6f81f25" name="4.3.5 Build staff queue, claim details and decision interfaces" meeting="false" start="2027-01-14" duration="4" complete="0" expand="true">
+                    <depend id="53" type="2" difference="0" hardness="Strong"/>
+                </task>
+            </task>
+            <task id="49" uid="4279a4ffd1434fd5855a6bba477817aa" name="4.4 Four-Eyes Approval Workflow" meeting="false" start="2027-01-14" duration="9" complete="0" expand="true">
+                <task id="50" uid="e93da44f1e35415688a5f3b753e72c08" name="4.4.1 Implement approval proposal creation (&gt; EUR 400)" meeting="false" start="2027-01-14" duration="2" complete="0" expand="true">
+                    <depend id="51" type="2" difference="0" hardness="Strong"/>
+                </task>
+                <task id="51" uid="b8d936b58c1c4d1d89e7a1f62d787b73" name="4.4.2 Enforce different senior reviewer from same team" meeting="false" start="2027-01-18" duration="3" complete="0" expand="true">
+                    <depend id="42" type="2" difference="0" hardness="Strong"/>
+                    <depend id="52" type="2" difference="0" hardness="Strong"/>
+                    <depend id="59" type="2" difference="0" hardness="Strong"/>
+                </task>
+                <task id="52" uid="8c84f8f3ab4548349eb193be6686fa9b" name="4.4.3 Implement proposal confirmation and return" meeting="false" start="2027-01-21" duration="2" complete="0" expand="true">
+                    <depend id="53" type="2" difference="0" hardness="Strong"/>
+                </task>
+                <task id="53" uid="17bd84cf7a6840f1b1ab7c2987331eeb" name="4.4.4 Build senior approval review interface" meeting="false" start="2027-01-25" duration="2" complete="0" expand="true">
+                    <depend id="61" type="2" difference="0" hardness="Strong"/>
+                </task>
+            </task>
+            <task id="54" uid="0d200391efb140989bb61e6536e69356" name="4.5 Email Notifications" meeting="false" start="2027-01-12" duration="4" complete="0" expand="true">
+                <task id="55" uid="a65ee39509254055b9dc2133602dc48f" name="4.5.1 Implement passenger email notifications" meeting="false" start="2027-01-12" duration="1" complete="0" expand="true">
+                    <depend id="56" type="2" difference="0" hardness="Strong"/>
+                </task>
+                <task id="56" uid="d4ba524b4f7f4d24848c7a546b2a905a" name="4.5.2 Implement staff and senior email notifications" meeting="false" start="2027-01-13" duration="1" complete="0" expand="true">
+                    <depend id="57" type="2" difference="0" hardness="Strong"/>
+                </task>
+                <task id="57" uid="878cd151f80f4a04ba881b91ea255074" name="4.5.3 Implement non-blocking email delivery and retries" meeting="false" start="2027-01-14" duration="2" complete="0" expand="true">
+                    <depend id="60" type="2" difference="0" hardness="Strong"/>
+                </task>
+            </task>
+            <task id="58" uid="0272ce6af620481092b9685e799d7ffc" name="4.6 Payment Registration and Finance View" meeting="false" start="2027-01-21" duration="6" complete="0" expand="true">
+                <task id="59" uid="203299d1f8684205bb99b290cc83aea9" name="4.6.1 Implement authorized access to approved payment records" meeting="false" start="2027-01-21" duration="1" complete="0" expand="true">
+                    <depend id="60" type="2" difference="0" hardness="Strong"/>
+                    <depend id="64" type="2" difference="0" hardness="Strong"/>
+                </task>
+                <task id="60" uid="ca03c38c89864fcc88f61a00d2f784b9" name="4.6.2 Implement payment registration and duplicate prevention" meeting="false" start="2027-01-22" duration="2" complete="0" expand="true">
+                    <depend id="61" type="2" difference="0" hardness="Strong"/>
+                    <depend id="63" type="2" difference="0" hardness="Strong"/>
+                </task>
+                <task id="61" uid="15089533cad64887a7668ca2e003d591" name="4.6.3 Build Finance payment registration interface" meeting="false" start="2027-01-27" duration="2" complete="0" expand="true">
+                    <depend id="65" type="2" difference="0" hardness="Strong"/>
+                </task>
+            </task>
+            <task id="62" uid="ed5ebefea73647569b089974cd15deee" name="4.7 Claim History and Audit Trail" meeting="false" start="2027-01-25" duration="5" complete="0" expand="true">
+                <task id="63" uid="9626b142d4184f189e57aea795bedff0" name="4.7.1 Implement audit events for claim changes and approvals" meeting="false" start="2027-01-26" duration="2" complete="0" expand="true">
+                    <depend id="67" type="2" difference="0" hardness="Strong"/>
+                </task>
+                <task id="64" uid="73b0b0e373e346558db4e12dbf8aa0f7" name="4.7.2 Protect history against modification &amp; sensitive exposure" meeting="false" start="2027-01-25" duration="2" complete="0" expand="true">
+                    <depend id="65" type="2" difference="0" hardness="Strong"/>
+                </task>
+                <task id="65" uid="05f7e33ad2e34508b5efefe62c562979" name="4.7.3 Implement authorized history viewing" meeting="false" start="2027-01-29" duration="1" complete="0" expand="true">
+                    <depend id="69" type="2" difference="0" hardness="Strong"/>
+                </task>
+            </task>
+            <task id="66" uid="f17a3043e927472797ec6cef13a6e537" name="4.8 Lifecycle Automation and Appeals" meeting="false" start="2027-01-28" duration="3" complete="0" expand="true">
+                <task id="67" uid="60e4de1be1434be0b6a14d0a170ad228" name="4.8.1 Implement automatic return from Awaiting Info (30 days)" meeting="false" start="2027-01-28" duration="1" complete="0" expand="true">
+                    <depend id="68" type="2" difference="0" hardness="Strong"/>
+                </task>
+                <task id="68" uid="2b05004c01fe4d879741f29bc3d90e40" name="4.8.2 Implement automatic rejection &amp; appeal closure rules" meeting="false" start="2027-01-29" duration="2" complete="0" expand="true">
+                    <depend id="69" type="2" difference="0" hardness="Strong"/>
+                </task>
+                <task id="69" uid="16aeee8a6bfb4e588f075145f6e1659d" name="M3: R1 Implementation Complete" meeting="true" start="2027-02-02" duration="0" complete="0" expand="true">
+                    <depend id="72" type="2" difference="0" hardness="Strong"/>
+                </task>
+            </task>
+        </task>
+        <task id="70" uid="a0629cd639ea4186a9c9337b09c9b765" name="5. Testing and Verification" meeting="false" start="2027-02-02" duration="13" complete="0" expand="true">
+            <task id="71" uid="4d5d8051b5174c1682c7967e83c50a0c" name="5.1 Functional and Integration Testing" meeting="false" start="2027-02-02" duration="8" complete="0" expand="true">
+                <task id="72" uid="34354ade44834ed5b3945920195e4ac2" name="5.1.1 Test authentication, roles and claim isolation" meeting="false" start="2027-02-02" duration="2" complete="0" expand="true">
+                    <depend id="73" type="2" difference="0" hardness="Strong"/>
+                </task>
+                <task id="73" uid="949c01b7ee95411b8042b955bcb6f3d6" name="5.1.2 Test submission, assignment and claim lifecycle" meeting="false" start="2027-02-04" duration="2" complete="0" expand="true">
+                    <depend id="74" type="2" difference="0" hardness="Strong"/>
+                </task>
+                <task id="74" uid="4bd64b920eba4f5d8a1e4f74f58c0a0d" name="5.1.3 Test four-eyes approval and prohibited transitions" meeting="false" start="2027-02-08" duration="2" complete="0" expand="true">
+                    <depend id="75" type="2" difference="0" hardness="Strong"/>
+                </task>
+                <task id="75" uid="4be15c8268f04c2c9edf68e174848c19" name="5.1.4 Test email failure/retry, payment and automatic transitions" meeting="false" start="2027-02-10" duration="2" complete="0" expand="true">
+                    <depend id="77" type="2" difference="0" hardness="Strong"/>
+                </task>
+            </task>
+            <task id="76" uid="b8097799c0ea476ab01363d71d7a4458" name="5.2 Non-Functional Verification" meeting="false" start="2027-02-12" duration="5" complete="0" expand="true">
+                <task id="77" uid="a9186849b3cb4145aa4af6fd2ba61004" name="5.2.1 Verify security, privacy and audit controls" meeting="false" start="2027-02-12" duration="2" complete="0" expand="true">
+                    <depend id="78" type="2" difference="0" hardness="Strong"/>
+                </task>
+                <task id="78" uid="e915867dc0af437592c47f3189bd4b4a" name="5.2.2 Verify accessibility, usability and browser compatibility" meeting="false" start="2027-02-16" duration="2" complete="0" expand="true">
+                    <depend id="79" type="2" difference="0" hardness="Strong"/>
+                    <depend id="85" type="2" difference="0" hardness="Strong"/>
+                </task>
+                <task id="79" uid="ed6162d4e0fe4bc7946efb6dd14afb2b" name="5.2.3 Verify automated test coverage and container startup" meeting="false" start="2027-02-18" duration="1" complete="0" expand="true">
+                    <depend id="82" type="2" difference="0" hardness="Strong"/>
+                </task>
+            </task>
+        </task>
+        <task id="80" uid="979038c46f1147789d5741229bbdf98c" name="6. Deployment and Handover" meeting="false" start="2027-02-18" duration="5" complete="0" expand="true">
+            <task id="81" uid="6f8ae7437ee547c4826041c971f8b21d" name="6.1 Release Deployment" meeting="false" start="2027-02-19" duration="2" complete="0" expand="true">
+                <task id="82" uid="159d0cc3b8194f9c80c4b6bf87eeab15" name="6.1.1 Prepare release configuration and deployment docs" meeting="false" start="2027-02-19" duration="1" complete="0" expand="true">
+                    <depend id="83" type="2" difference="0" hardness="Strong"/>
+                </task>
+                <task id="83" uid="4b76ab841ad5425180bee3dc7a68d8e8" name="6.1.2 Perform R1 deployment and smoke verification" meeting="false" start="2027-02-22" duration="1" complete="0" expand="true">
+                    <depend id="87" type="2" difference="0" hardness="Strong"/>
+                </task>
+            </task>
+            <task id="84" uid="25e13aa098124a7291ce1855131338fe" name="6.2 Documentation and Acceptance" meeting="false" start="2027-02-18" duration="5" complete="0" expand="true">
+                <task id="85" uid="79caf404a7d24c0db7e3ba1f53e3ba8b" name="6.2.1 Prepare operational and user documentation" meeting="false" start="2027-02-18" duration="2" complete="0" expand="true">
+                    <depend id="86" type="2" difference="0" hardness="Strong"/>
+                </task>
+                <task id="86" uid="aaa5c70a3f924462ad20ff1a04641dbd" name="6.2.2 Organize staff training and handover" meeting="false" start="2027-02-22" duration="2" complete="0" expand="true">
+                    <depend id="87" type="2" difference="0" hardness="Strong"/>
+                </task>
+                <task id="87" uid="521eeb46ed4141759e683b598156220b" name="6.2.3 Coordinate final acceptance with Product Owner" meeting="false" start="2027-02-24" duration="1" complete="0" expand="true">
+                    <depend id="88" type="2" difference="0" hardness="Strong"/>
+                </task>
+                <task id="88" uid="6af193e478934e47a9c3fdbef3815840" name="M4: R1 Production Rollout &amp; Acceptance" meeting="true" start="2027-02-25" duration="0" complete="0" expand="true"/>
+            </task>
+        </task>
+    </tasks>
+    <resources>
+        <resource id="0" name="PM" function="Default:1" contacts="" phone=""/>
+        <resource id="1" name="A" function="SoftwareDevelopment:2" contacts="" phone=""/>
+        <resource id="2" name="B" function="SoftwareDevelopment:2" contacts="" phone=""/>
+        <resource id="3" name="C" function="SoftwareDevelopment:2" contacts="" phone=""/>
+        <resource id="4" name="D" function="SoftwareDevelopment:2" contacts="" phone=""/>
+    </resources>
+    <allocations>
+        <allocation task-id="2" resource-id="0" function="Default:1" responsible="true" load="100.0"/>
+        <allocation task-id="3" resource-id="0" function="Default:1" responsible="true" load="100.0"/>
+        <allocation task-id="4" resource-id="0" function="Default:1" responsible="true" load="100.0"/>
+        <allocation task-id="7" resource-id="0" function="Default:1" responsible="true" load="100.0"/>
+        <allocation task-id="8" resource-id="0" function="Default:1" responsible="true" load="100.0"/>
+        <allocation task-id="9" resource-id="0" function="Default:1" responsible="true" load="100.0"/>
+        <allocation task-id="85" resource-id="0" function="Default:1" responsible="true" load="100.0"/>
+        <allocation task-id="86" resource-id="0" function="Default:1" responsible="true" load="100.0"/>
+        <allocation task-id="87" resource-id="0" function="Default:1" responsible="true" load="100.0"/>
+        <allocation task-id="12" resource-id="1" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="13" resource-id="1" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="14" resource-id="1" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="16" resource-id="1" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="18" resource-id="1" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="33" resource-id="1" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="34" resource-id="1" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="42" resource-id="1" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="45" resource-id="1" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="46" resource-id="1" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="50" resource-id="1" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="51" resource-id="1" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="59" resource-id="1" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="64" resource-id="1" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="19" resource-id="2" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="32" resource-id="2" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="35" resource-id="2" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="38" resource-id="2" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="39" resource-id="2" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="40" resource-id="2" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="44" resource-id="2" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="47" resource-id="2" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="52" resource-id="2" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="55" resource-id="2" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="56" resource-id="2" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="57" resource-id="2" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="60" resource-id="2" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="63" resource-id="2" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="67" resource-id="2" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="68" resource-id="2" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="17" resource-id="3" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="36" resource-id="3" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="41" resource-id="3" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="48" resource-id="3" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="53" resource-id="3" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="61" resource-id="3" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="65" resource-id="3" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="23" resource-id="4" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="24" resource-id="4" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="25" resource-id="4" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="27" resource-id="4" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="28" resource-id="4" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="29" resource-id="4" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="72" resource-id="4" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="73" resource-id="4" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="74" resource-id="4" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="75" resource-id="4" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="77" resource-id="4" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="78" resource-id="4" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="79" resource-id="4" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="82" resource-id="4" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+        <allocation task-id="83" resource-id="4" function="SoftwareDevelopment:2" responsible="true" load="100.0"/>
+    </allocations>
+    <vacations/>
+    <previous>
+        <previous-tasks name="R1 Baseline">
+            <previous-task id="0" start="2026-12-09" duration="36" meeting="false" super="true"/>
+            <previous-task id="1" start="2026-12-09" duration="4" meeting="false" super="true"/>
+            <previous-task id="2" start="2026-12-09" duration="1" meeting="false" super="false"/>
+            <previous-task id="3" start="2026-12-10" duration="2" meeting="false" super="false"/>
+            <previous-task id="4" start="2026-12-14" duration="1" meeting="false" super="false"/>
+            <previous-task id="5" start="2026-12-15" duration="0" meeting="true" super="false"/>
+            <previous-task id="6" start="2026-12-15" duration="32" meeting="false" super="true"/>
+            <previous-task id="7" start="2026-12-15" duration="2" meeting="false" super="false"/>
+            <previous-task id="8" start="2026-12-17" duration="28" meeting="false" super="false"/>
+            <previous-task id="9" start="2027-01-26" duration="2" meeting="false" super="false"/>
+            <previous-task id="10" start="2026-12-15" duration="9" meeting="false" super="true"/>
+            <previous-task id="11" start="2026-12-15" duration="6" meeting="false" super="true"/>
+            <previous-task id="12" start="2026-12-15" duration="2" meeting="false" super="false"/>
+            <previous-task id="13" start="2026-12-17" duration="2" meeting="false" super="false"/>
+            <previous-task id="14" start="2026-12-21" duration="2" meeting="false" super="false"/>
+            <previous-task id="15" start="2026-12-15" duration="9" meeting="false" super="true"/>
+            <previous-task id="16" start="2026-12-23" duration="1" meeting="false" super="false"/>
+            <previous-task id="18" start="2026-12-24" duration="2" meeting="false" super="false"/>
+            <previous-task id="17" start="2026-12-15" duration="4" meeting="false" super="false"/>
+            <previous-task id="19" start="2026-12-21" duration="3" meeting="false" super="false"/>
+            <previous-task id="20" start="2026-12-28" duration="0" meeting="true" super="false"/>
+            <previous-task id="21" start="2026-12-15" duration="12" meeting="false" super="true"/>
+            <previous-task id="22" start="2026-12-15" duration="6" meeting="false" super="true"/>
+            <previous-task id="23" start="2026-12-15" duration="2" meeting="false" super="false"/>
+            <previous-task id="24" start="2026-12-17" duration="2" meeting="false" super="false"/>
+            <previous-task id="25" start="2026-12-21" duration="2" meeting="false" super="false"/>
+            <previous-task id="26" start="2026-12-23" duration="6" meeting="false" super="true"/>
+            <previous-task id="27" start="2026-12-23" duration="2" meeting="false" super="false"/>
+            <previous-task id="28" start="2026-12-25" duration="2" meeting="false" super="false"/>
+            <previous-task id="29" start="2026-12-29" duration="2" meeting="false" super="false"/>
+            <previous-task id="30" start="2026-12-28" duration="24" meeting="false" super="true"/>
+            <previous-task id="37" start="2027-01-01" duration="11" meeting="false" super="true"/>
+            <previous-task id="38" start="2027-01-01" duration="2" meeting="false" super="false"/>
+            <previous-task id="39" start="2027-01-05" duration="1" meeting="false" super="false"/>
+            <previous-task id="40" start="2027-01-06" duration="1" meeting="false" super="false"/>
+            <previous-task id="41" start="2027-01-07" duration="3" meeting="false" super="false"/>
+            <previous-task id="42" start="2027-01-14" duration="2" meeting="false" super="false"/>
+            <previous-task id="43" start="2026-12-28" duration="17" meeting="false" super="true"/>
+            <previous-task id="31" start="2026-12-28" duration="4" meeting="false" super="true"/>
+            <previous-task id="32" start="2026-12-28" duration="2" meeting="false" super="false"/>
+            <previous-task id="33" start="2026-12-28" duration="2" meeting="false" super="false"/>
+            <previous-task id="34" start="2026-12-30" duration="2" meeting="false" super="false"/>
+            <previous-task id="35" start="2026-12-30" duration="2" meeting="false" super="false"/>
+            <previous-task id="36" start="2026-12-30" duration="2" meeting="false" super="false"/>
+            <previous-task id="44" start="2027-01-07" duration="1" meeting="false" super="false"/>
+            <previous-task id="45" start="2027-01-08" duration="2" meeting="false" super="false"/>
+            <previous-task id="46" start="2027-01-12" duration="2" meeting="false" super="false"/>
+            <previous-task id="47" start="2027-01-08" duration="2" meeting="false" super="false"/>
+            <previous-task id="48" start="2027-01-14" duration="4" meeting="false" super="false"/>
+            <previous-task id="49" start="2027-01-14" duration="7" meeting="false" super="true"/>
+            <previous-task id="50" start="2027-01-14" duration="2" meeting="false" super="false"/>
+            <previous-task id="51" start="2027-01-18" duration="1" meeting="false" super="false"/>
+            <previous-task id="52" start="2027-01-19" duration="2" meeting="false" super="false"/>
+            <previous-task id="53" start="2027-01-21" duration="2" meeting="false" super="false"/>
+            <previous-task id="54" start="2027-01-12" duration="4" meeting="false" super="true"/>
+            <previous-task id="55" start="2027-01-12" duration="1" meeting="false" super="false"/>
+            <previous-task id="56" start="2027-01-13" duration="1" meeting="false" super="false"/>
+            <previous-task id="57" start="2027-01-14" duration="2" meeting="false" super="false"/>
+            <previous-task id="58" start="2027-01-19" duration="6" meeting="false" super="true"/>
+            <previous-task id="59" start="2027-01-19" duration="1" meeting="false" super="false"/>
+            <previous-task id="60" start="2027-01-20" duration="2" meeting="false" super="false"/>
+            <previous-task id="61" start="2027-01-25" duration="2" meeting="false" super="false"/>
+            <previous-task id="62" start="2027-01-20" duration="6" meeting="false" super="true"/>
+            <previous-task id="63" start="2027-01-22" duration="2" meeting="false" super="false"/>
+            <previous-task id="64" start="2027-01-20" duration="2" meeting="false" super="false"/>
+            <previous-task id="65" start="2027-01-27" duration="1" meeting="false" super="false"/>
+            <previous-task id="66" start="2027-01-26" duration="3" meeting="false" super="true"/>
+            <previous-task id="67" start="2027-01-26" duration="1" meeting="false" super="false"/>
+            <previous-task id="68" start="2027-01-27" duration="2" meeting="false" super="false"/>
+            <previous-task id="69" start="2027-01-29" duration="0" meeting="true" super="false"/>
+            <previous-task id="70" start="2027-01-29" duration="11" meeting="false" super="true"/>
+            <previous-task id="71" start="2027-01-29" duration="6" meeting="false" super="true"/>
+            <previous-task id="72" start="2027-01-29" duration="2" meeting="false" super="false"/>
+            <previous-task id="73" start="2027-02-02" duration="2" meeting="false" super="false"/>
+            <previous-task id="74" start="2027-02-02" duration="2" meeting="false" super="false"/>
+            <previous-task id="75" start="2027-02-04" duration="2" meeting="false" super="false"/>
+            <previous-task id="76" start="2027-02-08" duration="5" meeting="false" super="true"/>
+            <previous-task id="77" start="2027-02-08" duration="2" meeting="false" super="false"/>
+            <previous-task id="78" start="2027-02-10" duration="2" meeting="false" super="false"/>
+            <previous-task id="79" start="2027-02-12" duration="1" meeting="false" super="false"/>
+            <previous-task id="80" start="2027-02-12" duration="5" meeting="false" super="true"/>
+            <previous-task id="81" start="2027-02-15" duration="2" meeting="false" super="true"/>
+            <previous-task id="82" start="2027-02-15" duration="1" meeting="false" super="false"/>
+            <previous-task id="83" start="2027-02-16" duration="1" meeting="false" super="false"/>
+            <previous-task id="84" start="2027-02-12" duration="5" meeting="false" super="true"/>
+            <previous-task id="85" start="2027-02-12" duration="2" meeting="false" super="false"/>
+            <previous-task id="86" start="2027-02-16" duration="2" meeting="false" super="false"/>
+            <previous-task id="87" start="2027-02-18" duration="1" meeting="false" super="false"/>
+            <previous-task id="88" start="2027-02-19" duration="0" meeting="true" super="false"/>
+        </previous-tasks>
+    </previous>
+    <roles roleset-name="Default"/>
+</project>
