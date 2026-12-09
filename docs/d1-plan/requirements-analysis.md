@@ -44,44 +44,44 @@ This document focuses on the 18 Must functional requirements of R1.
 
 | ID | Requirement Description | Related Rules | User Story | WBS Task |
 |----|-------------------------|---------------|------------|----------|
-| FR-01 | Users authenticate using email and password. | NFR-07 | Story 11 | TBD |
-| FR-02 | The system enforces role-based access control for all six user roles. | FR-03, NFR-09 | Story 10 | TBD |
-| FR-03 | Passengers access only their own claims. Finance accesses only permitted approved or paid claims, without attachments or messages. IBAN is visible only to Finance and the claim's passenger. | NFR-09 | Stories 2, 14 | TBD |
-| FR-04 | Administrators manage staff accounts, roles and teams. Each team must retain at least two active senior reviewers. Passengers register themselves. | BR-06 | Story 10 | TBD |
+| FR-01 | Users authenticate using email and password. | NFR-07 | Story 11 | 4.1.1, 4.1.5 |
+| FR-02 | The system enforces role-based access control for all six user roles. | FR-03, NFR-09 | Story 10 | 4.1.2 |
+| FR-03 | Passengers access only their own claims. Finance accesses only permitted approved or paid claims, without attachments or messages. IBAN is visible only to Finance and the claim's passenger. | NFR-09 | Stories 2, 14 | 4.1.3, 4.6.1 |
+| FR-04 | Administrators manage staff accounts, roles and teams. Each team must retain at least two active senior reviewers. Passengers register themselves. | BR-06 | Story 10 | 4.1.4, 4.1.5 |
 
 ### 3.2 Claim Submission and Passenger Portal
 
 | ID | Requirement Description | Related Rules | User Story | WBS Task |
 |----|-------------------------|---------------|------------|----------|
-| FR-10 | Passengers submit claims containing PNR, flight number, flight date, claim type, description, beneficiary name and IBAN. | FR-03, NFR-09 | Story 1 | TBD |
-| FR-11 | Each claim receives a unique, human-readable reference number and submission timestamp. | BG-1 | Story 1 | TBD |
-| FR-12 | New claims are automatically routed to the team responsible for their claim type. | BR-04, BR-05 | Story 1 | TBD |
-| FR-13 | Passengers view their claims, current status, latest update and approved amount. Rejected claims may be appealed once within 30 calendar days, with mandatory justification. | BR-01, BR-02, Section 5.2 | Stories 2, 13 | TBD |
+| FR-10 | Passengers submit claims containing PNR, flight number, flight date, claim type, description, beneficiary name and IBAN. | FR-03, NFR-09 | Story 1 | 4.2.1, 4.2.4 |
+| FR-11 | Each claim receives a unique, human-readable reference number and submission timestamp. | BG-1 | Story 1 | 4.2.2 |
+| FR-12 | New claims are automatically routed to the team responsible for their claim type. | BR-04, BR-05 | Story 1 | 4.2.3 |
+| FR-13 | Passengers view their claims, current status, latest update and approved amount. Rejected claims may be appealed once within 30 calendar days, with mandatory justification. | BR-01, BR-02, Section 5.2 | Stories 2, 13 | 4.2.4, 4.2.5 |
 
 ### 3.3 Claim Processing and Approval
 
 | ID | Requirement Description | Related Rules | User Story | WBS Task |
 |----|-------------------------|---------------|------------|----------|
-| FR-20 | Handlers view their team's claim queue. In R1, claims are ordered by claim type priority and then submission time. | Section 4.3 | Story 3 | TBD |
-| FR-21 | A handler takes ownership of an unassigned claim from their own team's queue. | BR-03, BR-04 | Story 3 | TBD |
-| FR-22 | The assigned handler processes claims through permitted state transitions, requests information, approves valid amounts or rejects with justification. Finance records payments for approved claims. | BR-01, BR-02, Section 5.2 | Stories 9, 14 | TBD |
-| FR-23 | Passengers and authorized team staff exchange messages within a claim. | FR-03, FR-31, FR-32 | Story 9 | TBD |
-| FR-24 | Approval amounts above EUR 400 require a proposal followed by confirmation from a different senior reviewer in the same team. The senior can also return the proposal with a comment. | BR-06 | Story 12 | TBD |
+| FR-20 | Handlers view their team's claim queue. In R1, claims are ordered by claim type priority and then submission time. | Section 4.3 | Story 3 | 4.3.1, 4.3.5 |
+| FR-21 | A handler takes ownership of an unassigned claim from their own team's queue. | BR-03, BR-04 | Story 3 | 4.3.2 |
+| FR-22 | The assigned handler processes claims through permitted state transitions, requests information, approves valid amounts or rejects with justification. Finance records payments for approved claims. | BR-01, BR-02, Section 5.2 | Stories 9, 14 | 4.3.3, 4.3.5, 4.6.1–4.6.3 |
+| FR-23 | Passengers and authorized team staff exchange messages within a claim. | FR-03, FR-31, FR-32 | Story 9 | 4.3.4, 4.3.5 |
+| FR-24 | Approval amounts above EUR 400 require a proposal followed by confirmation from a different senior reviewer in the same team. The senior can also return the proposal with a comment. | BR-06 | Story 12 | 4.4.1–4.4.4 |
 
 ### 3.4 Email Notifications
 
 | ID | Requirement Description | Related Rules | User Story | WBS Task |
 |----|-------------------------|---------------|------------|----------|
-| FR-31 | Passengers receive email notifications for claim submission, status changes and staff messages. | IF-01 | Story 4 | TBD |
-| FR-32 | Staff receive email notifications for assignments, passenger replies, second approvals, appeals and approval proposal outcomes. | BR-06, IF-01 | Stories 3, 12, 13 | TBD |
-| FR-33 | Email delivery failures do not block user actions. Failed notifications are retried later. | NFR-06 | Story 4 | TBD |
+| FR-31 | Passengers receive email notifications for claim submission, status changes and staff messages. | IF-01 | Story 4 | 4.5.1 |
+| FR-32 | Staff receive email notifications for assignments, passenger replies, second approvals, appeals and approval proposal outcomes. | BR-06, IF-01 | Stories 3, 12, 13 | 4.5.2 |
+| FR-33 | Email delivery failures do not block user actions. Failed notifications are retried later. | NFR-06 | Story 4 | 4.5.3 |
 
 ### 3.5 Claim History and Audit
 
 | ID | Requirement Description | Related Rules | User Story | WBS Task |
 |----|-------------------------|---------------|------------|----------|
-| FR-60 | The system records changes to claim status, assignment, type and amount, approval proposals and decisions, and IBAN changes without recording IBAN values. | NFR-09 | Story 14 (partial) | TBD |
-| FR-61 | Authorized staff can view the immutable claim history according to their permissions. | FR-02, Section 2 | Story 14 (partial) | TBD |
+| FR-60 | The system records changes to claim status, assignment, type and amount, approval proposals and decisions, and IBAN changes without recording IBAN values. | NFR-09 | Story 14 (partial) | 4.7.1, 4.7.2 |
+| FR-61 | Authorized staff can view the immutable claim history according to their permissions. | FR-02, Section 2 | Story 14 (partial) | 4.7.2, 4.7.3 |
 
 **Total mandatory functional requirements: 18**
 
@@ -162,28 +162,28 @@ These requirements describe the planned real system. Their implementation is not
 
 ## 7. Requirements Traceability
 
-The final traceability table will connect each mandatory requirement to at least one WBS task and one user story.
+The table below maps each mandatory requirement to the corresponding WBS task IDs in `wbs.md` and the initial user-story references.
 
 | Requirement | WBS Task | User Story | Coverage |
 |-------------|----------|------------|----------|
-| FR-01 | TBD | 11 | Pending |
-| FR-02 | TBD | 10 | Pending |
-| FR-03 | TBD | 2, 14 | Pending |
-| FR-04 | TBD | 10 | Pending |
-| FR-10 | TBD | 1 | Pending |
-| FR-11 | TBD | 1 | Pending |
-| FR-12 | TBD | 1 | Pending |
-| FR-13 | TBD | 2, 13 | Pending |
-| FR-20 | TBD | 3 | Pending |
-| FR-21 | TBD | 3 | Pending |
-| FR-22 | TBD | 9, 14 | Pending |
-| FR-23 | TBD | 9 | Pending |
-| FR-24 | TBD | 12 | Pending |
-| FR-31 | TBD | 4 | Pending |
-| FR-32 | TBD | 3, 12, 13 | Pending |
-| FR-33 | TBD | 4 | Pending |
-| FR-60 | TBD | 14 (partial) | Pending |
-| FR-61 | TBD | 14 (partial) | Pending |
+| FR-01 | 4.1.1, 4.1.5 | 11 | Mapped |
+| FR-02 | 4.1.2 | 10 | Mapped |
+| FR-03 | 4.1.3, 4.6.1 | 2, 14 | Mapped |
+| FR-04 | 4.1.4, 4.1.5 | 10 | Mapped |
+| FR-10 | 4.2.1, 4.2.4 | 1 | Mapped |
+| FR-11 | 4.2.2 | 1 | Mapped |
+| FR-12 | 4.2.3 | 1 | Mapped |
+| FR-13 | 4.2.4, 4.2.5 | 2, 13 | Mapped |
+| FR-20 | 4.3.1, 4.3.5 | 3 | Mapped |
+| FR-21 | 4.3.2 | 3 | Mapped |
+| FR-22 | 4.3.3, 4.3.5, 4.6.1–4.6.3 | 9, 14 | Mapped |
+| FR-23 | 4.3.4, 4.3.5 | 9 | Mapped |
+| FR-24 | 4.4.1–4.4.4 | 12 | Mapped |
+| FR-31 | 4.5.1 | 4 | Mapped |
+| FR-32 | 4.5.2 | 3, 12, 13 | Mapped |
+| FR-33 | 4.5.3 | 4 | Mapped |
+| FR-60 | 4.7.1, 4.7.2 | 14 (partial) | Mapped |
+| FR-61 | 4.7.2, 4.7.3 | 14 (partial) | Mapped |
 
 ## 8. Initial Review Notes
 
@@ -193,15 +193,15 @@ The final traceability table will connect each mandatory requirement to at least
 - R1 includes automatic closure and appeals.
 - Deadline calculation and automatic escalation belong to R2, but BR-10 to BR-13 must appear in the BPMN deliverable P4.
 - The current initial backlog should be reviewed for complete coverage of FR-60 and FR-61.
-- WBS task mapping is pending.
+- All 18 Must requirements are mapped to WBS tasks in section 7 and `wbs.md`.
 - The formal six-question specification consistency review is pending.
 
 ## 9. Next Steps
 
 1. Review the specification using the six questions in the assignment README.
 2. Confirm whether the specification will be modified.
-3. Define the WBS with at least three levels.
-4. Map every Must requirement to at least one WBS task.
+3. Review the WBS hierarchy, task granularity and owner/deliverable assignments with the team.
+4. Confirm each FR-to-WBS mapping against the finalized WBS.
 5. Estimate durations, dependencies and resources.
 6. Prepare PERT estimates for uncertain tasks, especially FR-24 / BR-06.
 7. Review the requirements-to-WBS mapping with the team before finalizing P1.
