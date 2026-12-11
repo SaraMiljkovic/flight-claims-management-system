@@ -1,5 +1,9 @@
 # P2 — Product Backlog & Sprint 1
 
+**GitHub Project:** [Flight Claims Management System — Product Backlog & Sprint Planning](https://github.com/users/SaraMiljkovic/projects/4/views/1)  
+**Repository:** [SaraMiljkovic/flight-claims-management-system](https://github.com/SaraMiljkovic/flight-claims-management-system)  
+**Project status:** The board has been created. Its repository link, privacy, access, fields and workflows still require verification in GitHub Projects.
+
 ## 1. Purpose and source baseline
 
 This document records the Product Backlog for the Flight Claims Management System. It is based on Section 10 of the official requirements specification and the P2 acceptance criteria in the assignment README.
@@ -100,7 +104,7 @@ The assignment requires every Must FR to map to a story in P2, in addition to th
 
 **Coverage result: 18/18 Must FRs have at least one linked User Story.** This is a traceability assessment, not evidence that the system has been implemented or tested.
 
-The separate P1 coverage matrix at `docs/d1-plan/requirements-coverage.md` should be updated with this Story column only after the team confirms the mapping.
+The P1 coverage matrix at `docs/d1-plan/requirements-coverage.md` already contains the Story column and maps all 18 Must FRs to stories. The mapping remains a draft pending review by both team members.
 
 ## 6. Backlog prioritization and estimation
 
@@ -135,51 +139,81 @@ Velocity must be calculated from the available project-team capacity, adjusted f
 ## 8. Proposed Definition of Ready (DoR)
 
 A story is Ready for Sprint Planning when:
-- It has a clear user story and business value.
-- Its FR/BR/NFR traceability is recorded.
-- Acceptance criteria are specific, testable and written in Given/When/Then.
-- Relevant business-rule rejection cases are covered.
-- Dependencies, role permissions and data constraints are identified.
-- The story is sufficiently small and independently understandable.
-- The team has reviewed and estimated it.
-- The Product Owner has clarified open questions.
 
-**Status:** Proposed checklist; to be agreed by the team.
+- It has a clear user story, user/business value and a defined outcome.
+- Its relevant FR, BR and applicable NFR references are recorded.
+- Acceptance criteria are specific, observable and testable in Given/When/Then format.
+- Positive and negative cases are covered, including relevant business-rule rejection scenarios.
+- Roles, permissions, data constraints and dependencies are identified.
+- Any external interface, timeout or state-transition dependency is understood.
+- The story is sufficiently small and independently understandable for a sprint.
+- The Product Owner has clarified open questions and the team has agreed an estimate.
+
+**Status:** Written proposal; both team members must review and approve it before it is treated as the team's agreed DoR.
 
 ## 9. Proposed Definition of Done (DoD)
 
-A story is Done when:
-- All agreed acceptance criteria are satisfied and reviewed by the Product Owner.
-- The story's FR/BR traceability is retained.
-- Applicable R1 NFR constraints are considered, including authorization/data isolation (NFR-09), privacy/audit (NFR-10), accessibility (NFR-13), and relevant security/usability requirements.
-- Required documentation and diagrams are updated.
-- The change is submitted through a Pull Request referencing its issue (for example, `Refs #N`).
-- At least one other team member reviews and approves the Pull Request before merge.
-- The Product Owner accepts the story and closes the issue.
+A story is Done in the planned system when:
 
-**Status:** Proposed checklist; to be agreed by the team. This coursework is primarily a design deliverable: do not claim implementation, automated tests or CI execution unless actually performed.
+- All agreed acceptance criteria and applicable business rules are satisfied.
+- The change preserves the story's FR/BR traceability and relevant NFR constraints.
+- Required documentation, diagrams and verification notes are updated.
+- The change is submitted through a Pull Request that references the issue using `Refs #N`; direct changes to `main` are not used.
+- At least one other team member reviews and approves the Pull Request before merge.
+- The Product Owner checks the acceptance criteria, accepts the story and is the only team role that closes the issue.
+
+### R1 non-functional requirements to consider in the DoD
+
+The requirements specification states that NFR-06 through NFR-16 and NFR-18 are checked at R1 delivery. Apply the relevant ones to each story and document how they will be verified:
+
+| NFR | R1 completion consideration |
+|---|---|
+| NFR-06 | Email notifications are not lost during temporary SMTP unavailability and are retried for up to 24 hours. |
+| NFR-07 | Communication uses HTTPS (TLS 1.2+); passwords are stored only as bcrypt or argon2 hashes. |
+| NFR-08 | No high-severity OWASP Top 10 vulnerabilities remain at delivery. |
+| NFR-09 | Passenger data is isolated; Finance access and IBAN visibility follow the specified restrictions. |
+| NFR-10 | Personal data is stored within the EU under GDPR requirements; staff access to claims and attachments is audited. |
+| NFR-11 | A new handler can use all claim-handling functions after two hours of training with no more than two errors per hour. |
+| NFR-12 | A passenger can submit a claim in no more than three steps from the portal home page. |
+| NFR-13 | The passenger portal conforms to WCAG 2.1 AA. |
+| NFR-14 | The web application supports the two latest versions of Chrome, Firefox, Edge and Safari, and screens from 360 px wide. |
+| NFR-15 | Automated tests cover at least 80% of new code. |
+| NFR-16 | Each service runs in a container and the whole system starts locally with one command. |
+| NFR-18 | Changes to the main branch pass automated CI build, tests and security checks before deployment. |
+
+NFR-01 through NFR-05 and NFR-17 are specified for final delivery rather than the R1 checkpoint, so they are not treated as R1 completion gates here.
+
+**Coursework limitation:** The assignment deliverables are primarily design documents. The DoD above describes the planned system's completion standard; it must not be presented as evidence that implementation, automated tests, coverage checks or CI have actually been executed.
+
+**Status:** Written proposal; both team members must review and approve it before it is treated as the team's agreed DoD.
 
 ## 10. GitHub Project setup — remaining configuration
 
-The assignment README requires one private GitHub Project linked to the repository, with access for all team members and the instructor.
+**Project:** [Flight Claims Management System — Product Backlog & Sprint Planning](https://github.com/users/SaraMiljkovic/projects/4/views/1)
 
-Required configuration:
-- Fields: Points, Release and Sprint (two-week iteration).
-- Status values: Backlog, Ready, In Progress, Review, Acceptance, Done.
-- Workflow: Item added → Backlog.
-- Workflow: Item closed → Done.
-- Disable the Pull request merged workflow.
+The board has been created by the team. The following settings cannot be verified through the repository files and must be checked directly in GitHub Projects:
+
+- Confirm that the Project is linked to this repository and is **Private**.
 - Invite the other team member with Write access and the instructor with at least Read access.
-- Keep the project Private.
-- Add the 14 initial stories and the five dashboard child stories.
-- Configure the US-07 parent/child relationship if supported.
-- Create Sprint 1 and add a Sprint Goal, stories that fit velocity and sub-issues/tasks for at least one story.
-- Ensure branch protection on main requires one approval; if unavailable, document the PR-only rule in DoD.
-- Add a PR template with `Refs #`.
-- Complete at least one issue → branch → PR → review → approval workflow.
-- Create Git tag `d2` after the deliverable is complete.
+- Add fields: Points, Release and Sprint (two-week iteration).
+- Configure Status values: Backlog, Ready, In Progress, Review, Acceptance, Done.
+- Configure Item added → Backlog and Item closed → Done.
+- Disable the Pull request merged → Done workflow.
+- Add all 14 initial stories and the five US-07 child stories.
+- Configure the formal US-07 parent/child relationship if supported by the Project interface.
+- Create Sprint 1 only after the team has agreed estimates and the P1 capacity calculation; add a Sprint Goal, stories within velocity and tasks/sub-issues for at least one story.
+- Ensure branch protection on `main` requires one approval. If this is unavailable, retain the PR-only rule and mandatory approval in the DoD.
+- Use the repository PR template at `.github/pull_request_template.md`.
+- Complete at least one issue → branch → Pull Request → review → approval workflow.
+- Create Git tag `d2` only after the deliverable is complete.
 
-**Project URL:** Pending creation and access configuration.
+**Repository visibility warning:** GitHub currently reports this repository as **Public**, while the P2 instructions require a **Private** repository. Change its visibility to Private before submission. The Project must also be Private.
+
+### Sprint planning and capacity — currently blocked
+
+R1 is an eight-week / 40-working-day plan, corresponding to four two-week iterations. However, the current repository contains a draft WBS, not the approved P1 GanttProject schedule/baseline. The WBS itself says task durations, dependencies, workload and resource conflicts remain to be planned. Its listed hypothetical resources at 100% availability are not enough on their own to establish the Sprint 1 capacity calculation.
+
+Therefore, the Sprint 1 velocity, story allocation and Sprint Goal are intentionally left pending. They must be derived from the completed P1 Gantt/resource-load data and the team's agreed estimates; no sample velocity is copied and no unsupported point total is assumed.
 
 ## 11. Remaining P2 checklist
 
@@ -187,20 +221,32 @@ Required configuration:
 - [x] Create 14 GitHub Issues with FR/BR references, original points and release.
 - [x] Add Given/When/Then acceptance criteria to all 14 issues.
 - [x] Create five proposed child issues for the US-07 dashboard epic.
+- [x] Correct child-story references to parent epic #11.
 - [x] Map all 18 Must FRs to at least one User Story.
+- [x] Add the Story column to the P1 requirements-coverage matrix (team review still pending).
+- [x] Create the GitHub Project board and record its URL.
+- [x] Add the Project URL to the repository README and this document.
+- [x] Write proposed DoR and DoD, including applicable R1 NFRs.
+- [x] Add a Pull Request template with `Refs #N`.
+- [ ] Change repository visibility from Public to Private.
+- [ ] Verify that the GitHub Project is linked to this repository and is Private.
+- [ ] Invite the other team member (Write) and instructor (at least Read) to the Project.
+- [ ] Configure Points, Release and two-week Sprint iteration fields.
+- [ ] Configure Status values and the two required workflows; disable Pull request merged → Done.
+- [ ] Add all 19 Issues to the Project and configure US-07 parent/child links.
 - [ ] Review stories and acceptance criteria with the second team member.
-- [ ] Confirm parent/child links for US-07 in the project.
-- [ ] Complete team estimation / Planning Poker or top-five prioritization rationale.
-- [ ] Review P1 Gantt/WBS and allocate the four R1 iterations.
-- [ ] Calculate Sprint 1 velocity from actual team capacity.
-- [ ] Create Sprint 1 with Sprint Goal and capacity-fitting stories.
-- [ ] Add sub-issues/tasks for at least one Sprint 1 story.
-- [ ] Finalize DoR and DoD with the team.
-- [ ] Create and configure the private GitHub Project, access and workflows.
-- [ ] Add Project URL to this document.
-- [ ] Complete the required issue → branch → PR → review → approval example.
-- [ ] Update the P1 coverage matrix with the Story column.
-- [ ] Create Git tag `d2` after final review.
+- [ ] Complete team estimation / Planning Poker or record the top-five prioritization rationale.
+- [ ] Complete and review the P1 Gantt/resource-load plan.
+- [ ] Allocate the four R1 iterations consistently with the P1 Gantt.
+- [ ] Calculate Sprint 1 velocity from actual capacity and record the calculation.
+- [ ] Agree the Sprint 1 Goal and add only stories that fit the agreed velocity.
+- [ ] Add tasks/sub-issues for at least one Sprint 1 story.
+- [ ] Obtain team approval of the proposed DoR and DoD.
+- [ ] Configure one-approval branch protection on `main`, or document the PR-only fallback in the DoD.
+- [ ] Complete at least one issue → branch → PR → review → approval example.
+- [ ] Create Git tag `d2` after final team review.
+
+**Current boundary:** Repository documentation and the PR template are prepared. Project settings, team estimates, P1 capacity and Sprint 1 selection still require team action/confirmation.
 
 ## 12. References
 
