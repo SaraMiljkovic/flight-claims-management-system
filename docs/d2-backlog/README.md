@@ -10,7 +10,7 @@ This document records the Product Backlog for the Flight Claims Management Syste
 
 The official specification remains unchanged. Its 14 initial user stories, original indicative points and release assignments are retained as the baseline. Detailed acceptance criteria below clarify observable behavior using FR, BR and claim-lifecycle rules. Any refinement or proposed decomposition is explicitly identified.
 
-**Important distinction:** the initial story points shown below come from the specification. They are not yet team-agreed estimates. Sprint allocation and velocity remain pending capacity review with the P1 Gantt/WBS.
+The original 14 stories retain the indicative Story Points from Section 10 as the initial planning baseline. The US-07 dashboard epic is decomposed into five independently estimated child stories. The backlog order, sprint allocation and capacity assumptions are documented below and remain subject to the team's review.
 
 ## 2. Team roles
 
@@ -61,21 +61,33 @@ All 14 initial stories have been created as GitHub Issues. The issue description
 
 The README requires at least two Given/When/Then acceptance criteria for every story selected for Sprint 1. The stories currently exceed this minimum, subject to team review.
 
+
 ## 4. Dashboard epic decomposition — US-07
 
-US-07 is the R3/Could epic from Section 10. Five child issues have been created to separate its required metrics. They are proposals for refinement and independent team estimation.
+US-07 is the R3/Could dashboard epic from Section 10. It is decomposed into five smaller child stories, each with its own acceptance criteria and INVEST review.
 
-| Child ID | GitHub Issue | Metric / capability | Traceability | Points |
-|---|---|---|---|---|
-| US-07.1 | [#19](https://github.com/SaraMiljkovic/flight-claims-management-system/issues/19) | Open claims by team and status | FR-50 | TBD |
-| US-07.2 | [#20](https://github.com/SaraMiljkovic/flight-claims-management-system/issues/20) | Average first-response and decision times | FR-50 | TBD |
-| US-07.3 | [#21](https://github.com/SaraMiljkovic/flight-claims-management-system/issues/21) | Percentage of decisions within deadline | FR-50 | TBD |
-| US-07.4 | [#22](https://github.com/SaraMiljkovic/flight-claims-management-system/issues/22) | Approval and appeal rates | FR-50 | TBD |
-| US-07.5 | [#23](https://github.com/SaraMiljkovic/flight-claims-management-system/issues/23) | Monthly amounts paid | FR-50 | TBD |
+| Child ID | GitHub Issue | Metric / capability | Traceability | Story Points |
+|---|---|---|---|---:|
+| US-07.1 | [#19](https://github.com/SaraMiljkovic/flight-claims-management-system/issues/19) | Open claims by team and status | FR-50 | 3 |
+| US-07.2 | [#20](https://github.com/SaraMiljkovic/flight-claims-management-system/issues/20) | Average first-response and decision times | FR-50 | 3 |
+| US-07.3 | [#21](https://github.com/SaraMiljkovic/flight-claims-management-system/issues/21) | Percentage of decisions within deadline | FR-50 | 2 |
+| US-07.4 | [#22](https://github.com/SaraMiljkovic/flight-claims-management-system/issues/22) | Approval and appeal rates | FR-50 | 2 |
+| US-07.5 | [#23](https://github.com/SaraMiljkovic/flight-claims-management-system/issues/23) | Monthly amounts paid | FR-50 | 3 |
+| | | **Child-story total** | | **13** |
 
-Each child issue contains its own user story, two acceptance criteria and an initial INVEST review. The children are not yet team-approved estimates. The original 13 points belong to the epic baseline and must not be copied to every child.
+The parent epic retains its original 13-point indicative estimate. For backlog totals, count the five child stories (13 SP) instead of counting the parent epic and its children together.
 
-**Relationship note:** the child issue descriptions reference parent epic #11. The parent/child hierarchy must also be configured in GitHub Projects if the available project interface supports it.
+### 4.1 INVEST review
+
+| Child story | Independent | Negotiable | Valuable | Estimable | Small | Testable |
+|---|---|---|---|---|---|---|
+| US-07.1 | Separate workload metric | Presentation can be refined | Shows current team workload | Based on claim team/status fields | Limited to open-claim counts | Excludes CLOSED claims |
+| US-07.2 | Separate timing metric | Time ranges and filters can be refined | Measures handling speed | Uses recorded timestamps | Limited to two averages | Given/When/Then criteria define both averages |
+| US-07.3 | Separate deadline metric | Eligible-claim rules can be refined | Measures service-target compliance | Uses deadline and decision timestamps | One percentage metric | Claims without a decision are excluded |
+| US-07.4 | Separate outcome metrics | Denominators and filters can be refined | Shows approval and appeal outcomes | Uses decision and appeal records | Two related rates | Each rate has a defined denominator |
+| US-07.5 | Separate payment metric | Month grouping/display can be refined | Shows compensation expenditure | Uses payment date and amount | One monthly aggregation | Approved but unpaid claims are excluded |
+
+All five child issues contain their detailed user story, acceptance criteria and INVEST notes. Their current Story Points are also recorded in the issue descriptions. The corresponding **Points** values still need to be entered in the GitHub Project custom field.
 
 ## 5. Must functional-requirement traceability
 
@@ -106,35 +118,115 @@ The assignment requires every Must FR to map to a story in P2, in addition to th
 
 The P1 coverage matrix at `docs/d1-plan/requirements-coverage.md` already contains the Story column and maps all 18 Must FRs to stories. The mapping remains a draft pending review by both team members.
 
+
 ## 6. Backlog prioritization and estimation
 
-The initial ordering follows the release and MoSCoW classification in the official specification: R1 Must stories precede R2 Should and R3 Could work. This is a release-based starting order, not a completed team prioritization exercise.
+### 6.1 Estimation scale
 
-The team must still:
-- Review the order of the R1 stories, particularly US-12 (BR-06 four-eyes approval).
-- Record either one Planning Poker round or a rationale for the top five stories.
-- Agree final story points as a team.
-- Keep the specification's original points separate from the team's estimates.
-- Estimate the dashboard child stories independently.
+The backlog uses a relative Fibonacci scale:
+
+**1, 2, 3, 5, 8, 13, 20 Story Points**
+
+Story Points represent relative complexity, effort and uncertainty. The original 14 story estimates are retained from Section 10 of the official specification as the initial planning baseline. The five US-07 child stories are estimated separately after decomposition.
+
+| Release | Scope | Story Points |
+|---|---|---:|
+| R1 | 10 Must user stories | 40 |
+| R2 | 3 Should user stories | 16 |
+| R3 | 5 dashboard child stories | 13 |
+| **Total** | **18 deliverable user stories** | **69** |
+
+The US-07 parent epic's 13 points are not added a second time to this total.
+
+### 6.2 Backlog ordering — rationale for the first five stories
+
+The initial order prioritizes the R1 foundation, dependencies and passenger/handler value:
+
+1. **US-11 — Secure sign-in (#15, 3 SP):** authentication is the access prerequisite for all role-protected functionality and supports NFR-07.
+2. **US-10 — Manage staff, roles and teams (#14, 3 SP):** role and team configuration is required for authorization, team routing and the independent same-team approval rule in BR-06.
+3. **US-01 — Submit a compensation claim (#5, 5 SP):** this is the central passenger capability and creates the claim data used by the rest of the workflow.
+4. **US-02 — View claim status (#6, 3 SP):** provides passenger self-service and applies the claim-ownership restrictions in FR-03.
+5. **US-03 — Team queue and claim ownership (#7, 5 SP):** enables staff processing and enforces the single-owner and team restrictions in BR-03/BR-04.
+
+US-04 follows these foundational stories because notifications depend on claim submission and subsequent claim events. US-09 follows the intake/queue flow; US-12 depends on the evaluation workflow; US-13 depends on rejection; and US-14 depends on approval and payment eligibility.
+
+R2 stories follow R1 because they are Should requirements. R3 dashboard metrics follow R1/R2 because they depend on accumulated claim, decision and payment data.
+
+### 6.3 Release point totals
+
+- R1: 5 + 3 + 5 + 2 + 5 + 3 + 3 + 8 + 3 + 3 = **40 SP**.
+- R2: 3 + 8 + 5 = **16 SP**.
+- R3: 3 + 3 + 2 + 2 + 3 = **13 SP**.
+
 
 ## 7. Sprint and Release plan
 
-R1 is an eight-week / 40-working-day plan in the assignment materials. With two-week iterations, the planning structure is four R1 sprints.
+R1 covers eight weeks / 40 working days. The GitHub Project is configured with four two-week iterations:
 
-| Iteration | Planned period | Sprint Goal | Selected stories | Status |
-|---|---|---|---|---|
-| Sprint 1 | Weeks 1–2 | To be agreed after capacity and dependency review | TBD | Not planned |
-| Sprint 2 | Weeks 3–4 | TBD | TBD | Not planned |
-| Sprint 3 | Weeks 5–6 | TBD | TBD | Not planned |
-| Sprint 4 | Weeks 7–8 | TBD | TBD | Not planned |
+| Iteration | Planned period | Sprint Goal | Stories | Planned points |
+|---|---|---|---|---:|
+| Sprint 1 | Dec 11–Dec 24, 2026 | Establish secure access and the first claim-intake capability | US-11 (#15), US-10 (#14), US-01 (#5) | **11** |
+| Sprint 2 | Dec 25, 2026–Jan 07, 2027 | Enable passenger tracking, handler queue and notifications | US-02 (#6), US-03 (#7), US-04 (#8) | **10** |
+| Sprint 3 | Jan 08–Jan 21, 2027 | Complete claim evaluation and the passenger appeal path | US-09 (#13), US-13 (#17) | **8** |
+| Sprint 4 | Jan 22–Feb 04, 2027 | Complete independent second approval and Finance payment/history | US-12 (#16), US-14 (#18) | **11** |
+| | | **R1 total** | **10 Must stories** | **40** |
 
-The P1 Gantt/WBS, resource availability and task dependencies must be used to decide the actual story-to-sprint allocation. Do not assign R2/R3 stories to R1 merely to fill a sprint.
+### 7.1 Sprint 1 capacity and velocity calculation
 
-### 7.1 Sprint 1 velocity calculation
+The P1 WBS identifies four delivery resources: A (Senior Backend Developer), B (Backend Developer), C (Frontend Developer) and D (DevOps/Testing Engineer), each with 100% planned availability. The PM resource supports coordination and planning and is not counted as implementation capacity.
 
-**Status: Pending P1 capacity data and team confirmation.**
+For a two-week sprint:
 
-Velocity must be calculated from the available project-team capacity, adjusted for availability and the two-week iteration. The Helpdesk example's velocity must not be copied. The team must record the calculation and ensure the selected Sprint 1 stories fit it.
+- Delivery resources: 4
+- Working days: 10
+- Planned availability: 100%
+- Focus factor: 75% (planning allowance for coordination, reviews and non-delivery work)
+
+**Effective capacity = 4 × 10 × 100% × 75% = 30 person-days.**
+
+For the initial capacity forecast, use a conservative planning calibration of **2.5 effective person-days per Story Point**:
+
+**Initial Sprint 1 velocity = 30 ÷ 2.5 = 12 Story Points.**
+
+This is a capacity-based planning estimate, not a universal conversion between hours and Story Points. It should be checked against the finalized P1 Gantt/resource loading and recalibrated using the team's actual Sprint 1 throughput.
+
+Sprint 1 contains 11 SP, leaving 1 SP of planned capacity for small integration, review and correction work.
+
+### 7.2 Sprint 1 acceptance criteria
+
+Each selected story already has detailed Given/When/Then acceptance criteria in its GitHub Issue. The following minimum criteria define the Sprint 1 scope:
+
+**US-11 — Secure sign-in (#15, 3 SP)**
+- **Given** an active user enters the correct email and password, **When** the sign-in form is submitted, **Then** the user is authenticated and receives access according to their role.
+- **Given** a user enters invalid credentials or has an inactive account, **When** they attempt to sign in, **Then** access is denied without exposing sensitive account information.
+
+**US-10 — Manage staff users, roles and teams (#14, 3 SP)**
+- **Given** an administrator is authenticated, **When** they create, disable or change a staff account's role, **Then** the change is saved and the corresponding permissions apply.
+- **Given** an administrator assigns a handler or senior reviewer to a team, **When** the change is saved, **Then** team membership and team-scoped access are updated.
+
+**US-01 — Submit a compensation claim (#5, 5 SP)**
+- **Given** a passenger supplies all valid required booking, flight, claim and beneficiary details, **When** they submit the claim, **Then** the system accepts and records it.
+- **Given** one or more required fields are missing or invalid, **When** the passenger submits the form, **Then** submission is prevented and the fields requiring correction are identified.
+
+### 7.3 Sprint 1 task breakdown — US-01
+
+The following task issues have been created for US-01 (#5):
+
+| Task issue | Task | Traceability |
+|---|---|---|
+| [#26](https://github.com/SaraMiljkovic/flight-claims-management-system/issues/26) | Validate claim submission fields | FR-10, NFR-09 |
+| [#27](https://github.com/SaraMiljkovic/flight-claims-management-system/issues/27) | Generate claim reference and submission timestamp | FR-11 |
+| [#28](https://github.com/SaraMiljkovic/flight-claims-management-system/issues/28) | Route claims to the responsible team | FR-12, BR-04, BR-05 |
+| [#29](https://github.com/SaraMiljkovic/flight-claims-management-system/issues/29) | Protect beneficiary and IBAN data | FR-03, NFR-09, FR-60 |
+
+These task issues reference US-01 as their parent story. The GitHub parent/child relationship must be linked from the US-01 issue using the Sub-issues control so that they appear as actual sub-issues in the project hierarchy.
+
+### 7.4 Release-to-sprint consistency
+
+- Sprint 1–4 together cover all 10 R1 Must stories and their 40 SP.
+- R2 stories US-05, US-06 and US-08 remain outside the R1 sprint plan.
+- R3 dashboard work remains outside R1 and is represented by the US-07 child stories.
+- Sprint 4 includes final integration, regression verification and R1 acceptance alongside US-12 and US-14.
 
 ## 8. Proposed Definition of Ready (DoR)
 
@@ -200,8 +292,10 @@ The board has been created by the team. The following settings cannot be verifie
 - Configure Item added → Backlog and Item closed → Done.
 - Disable the Pull request merged → Done workflow.
 - Add all 14 initial stories and the five US-07 child stories.
+- Set the child-story Points custom field values: #19 = 3, #20 = 3, #21 = 2, #22 = 2, #23 = 3.
 - Configure the formal US-07 parent/child relationship if supported by the Project interface.
-- Create Sprint 1 only after the team has agreed estimates and the P1 capacity calculation; add a Sprint Goal, stories within velocity and tasks/sub-issues for at least one story.
+- Add US-11 (#15), US-10 (#14) and US-01 (#5) to Sprint 1; set the Sprint Goal and keep the 11 SP selection within the 12 SP capacity forecast.
+- Add Sprint 1 tasks #26–#29 as actual sub-issues under US-01 (#5) using the GitHub Sub-issues control.
 - Ensure branch protection on `main` requires one approval. If this is unavailable, retain the PR-only rule and mandatory approval in the DoD.
 - Use the repository PR template at `.github/pull_request_template.md`.
 - Complete at least one issue → branch → Pull Request → review → approval workflow.
@@ -234,19 +328,22 @@ Therefore, the Sprint 1 velocity, story allocation and Sprint Goal are intention
 - [ ] Configure Points, Release and two-week Sprint iteration fields.
 - [ ] Configure Status values and the two required workflows; disable Pull request merged → Done.
 - [ ] Add all 19 Issues to the Project and configure US-07 parent/child links.
-- [ ] Review stories and acceptance criteria with the second team member.
-- [ ] Complete team estimation / Planning Poker or record the top-five prioritization rationale.
-- [ ] Complete and review the P1 Gantt/resource-load plan.
-- [ ] Allocate the four R1 iterations consistently with the P1 Gantt.
-- [ ] Calculate Sprint 1 velocity from actual capacity and record the calculation.
-- [ ] Agree the Sprint 1 Goal and add only stories that fit the agreed velocity.
-- [ ] Add tasks/sub-issues for at least one Sprint 1 story.
+- [x] Record a Fibonacci estimation baseline for all original stories and independently estimate the five US-07 child stories.
+- [x] Record the rationale for ordering the first five backlog stories.
+- [x] Prepare a four-iteration R1 sprint map and a capacity-based initial Sprint 1 velocity calculation.
+- [x] Select Sprint 1 stories totalling 11 SP against the 12 SP capacity forecast and define the Sprint Goal.
+- [x] Create task issues #26–#29 for US-01.
+- [ ] Review and confirm the estimates, backlog order, capacity assumptions and Sprint 1 selection with the second team member.
+- [ ] Validate the capacity forecast against the finalized P1 Gantt/resource-load baseline.
+- [ ] Set the child-story Points values in the GitHub Project custom field.
+- [ ] Add Sprint 1 stories to the Sprint 1 iteration in GitHub Projects.
+- [ ] Link task issues #26–#29 as actual sub-issues under US-01 (#5).
 - [ ] Obtain team approval of the proposed DoR and DoD.
 - [ ] Configure one-approval branch protection on `main`, or document the PR-only fallback in the DoD.
 - [ ] Complete at least one issue → branch → PR → review → approval example.
 - [ ] Create Git tag `d2` after final team review.
 
-**Current boundary:** Repository documentation and the PR template are prepared. Project settings, team estimates, P1 capacity and Sprint 1 selection still require team action/confirmation.
+**Current boundary:** The backlog estimate baseline, first-five ordering rationale, Sprint 1 capacity forecast, four-sprint R1 map, Sprint 1 Goal, acceptance criteria and US-01 task issues are documented. The team must confirm the planning assumptions, validate capacity against the finalized P1 Gantt, enter the child-story Points values in the Project, add Sprint 1 items and link #26–#29 as actual sub-issues. Project privacy/access, DoR/DoD approval, peer review and the final `d2` tag also remain to be completed.
 
 ## 12. References
 
