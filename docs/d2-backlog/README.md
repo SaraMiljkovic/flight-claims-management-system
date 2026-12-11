@@ -279,69 +279,67 @@ NFR-01 through NFR-05 and NFR-17 are specified for final delivery rather than th
 
 **Status:** Written proposal; both team members must review and approve it before it is treated as the team's agreed DoD.
 
-## 10. GitHub Project setup — remaining configuration
+
+## 10. GitHub Project setup and remaining configuration
 
 **Project:** [Flight Claims Management System — Product Backlog & Sprint Planning](https://github.com/users/SaraMiljkovic/projects/4/views/1)
 
-The board has been created by the team. The following settings cannot be verified through the repository files and must be checked directly in GitHub Projects:
+The Project board currently contains the 14 original stories and five US-07 child stories. The visible board includes the Points, Release and Sprint fields, four two-week iterations (Sprint 1–4), and the US-07 child hierarchy under epic #11.
 
-- Confirm that the Project is linked to this repository and is **Private**.
+The following items must be completed or verified directly in GitHub Projects:
+
+- Confirm that the Project is linked to this repository and verify its privacy and collaborator access. The Project header displays a lock icon.
 - Invite the other team member with Write access and the instructor with at least Read access.
-- Add fields: Points, Release and Sprint (two-week iteration).
-- Configure Status values: Backlog, Ready, In Progress, Review, Acceptance, Done.
+- Set the child-story Points custom field values: #19 = 3, #20 = 3, #21 = 2, #22 = 2, #23 = 3.
+- Configure the required Status values: Backlog, Ready, In Progress, Review, Acceptance and Done.
 - Configure Item added → Backlog and Item closed → Done.
 - Disable the Pull request merged → Done workflow.
-- Add all 14 initial stories and the five US-07 child stories (19 story issues in total, including the five children).
-- Set the child-story Points custom field values: #19 = 3, #20 = 3, #21 = 2, #22 = 2, #23 = 3.
-- The five US-07 child stories are nested under parent epic #11 in the Project hierarchy.
-- Add US-11 (#15), US-10 (#14) and US-01 (#5) to Sprint 1; set the Sprint Goal and keep the 11 SP selection within the 12 SP capacity forecast.
-- Add Sprint 1 tasks #26–#29 as actual sub-issues under US-01 (#5) using the GitHub Sub-issues control.
+- Add US-11 (#15), US-10 (#14) and US-01 (#5) to Sprint 1 and set the Sprint Goal to: **Establish secure access and the first claim-intake capability.**
+- Link task issues #26–#29 as actual sub-issues under US-01 (#5) using the GitHub Sub-issues control.
 - Ensure branch protection on `main` requires one approval. If this is unavailable, retain the PR-only rule and mandatory approval in the DoD.
 - Use the repository PR template at `.github/pull_request_template.md`.
 - Complete at least one issue → branch → Pull Request → review → approval workflow.
-- Create Git tag `d2` only after the deliverable is complete.
+- Create Git tag `d2` only after the deliverable has been reviewed and accepted.
 
-**Repository visibility warning:** GitHub currently reports this repository as **Public**, while the P2 instructions require a **Private** repository. Change its visibility to Private before submission. The Project must also be Private.
+**Repository visibility:** GitHub reports the repository as **Public**, while the P2 instructions require a **Private** repository. Change the repository visibility to Private before submission. The Project's lock icon indicates a private project view, but collaborator access should still be verified.
 
 ### Capacity assumption to validate
 
 The 12-SP Sprint 1 capacity is an initial forecast based on the current P1 WBS resource table and the explicit focus-factor / point-calibration assumptions in §7.1. It must be checked against the finalized P1 Gantt and reviewed by both team members before the Sprint 1 iteration is treated as committed.
 
+
 ## 11. Remaining P2 checklist
 
-- [x] Record all 14 initial specification stories.
-- [x] Create 14 GitHub Issues with FR/BR references, original points and release.
-- [x] Add Given/When/Then acceptance criteria to all 14 issues.
-- [x] Create five proposed child issues for the US-07 dashboard epic.
-- [x] Correct child-story references to parent epic #11.
-- [x] Map all 18 Must FRs to at least one User Story.
-- [x] Add the Story column to the P1 requirements-coverage matrix (team review still pending).
-- [x] Create the GitHub Project board and record its URL.
-- [x] Add the Project URL to the repository README and this document.
-- [x] Write proposed DoR and DoD, including applicable R1 NFRs.
-- [x] Add a Pull Request template with `Refs #N`.
-- [ ] Change repository visibility from Public to Private.
-- [ ] Verify that the GitHub Project is linked to this repository and is Private.
-- [ ] Invite the other team member (Write) and instructor (at least Read) to the Project.
-- [x] Create Points, Release and two-week Sprint iteration fields; Sprint 1–4 are present.
-- [ ] Verify Status values and configure the two required workflows; disable Pull request merged → Done.
-- [ ] Add all 19 Issues to the Project and configure US-07 parent/child links.
-- [x] Record a Fibonacci estimation baseline for all original stories and independently estimate the five US-07 child stories.
+- [x] Record all 14 original specification stories with FR/BR references, baseline points and release.
+- [x] Create 14 GitHub Issues with Given/When/Then acceptance criteria.
+- [x] Decompose US-07 into five child stories with two acceptance criteria and INVEST review.
+- [x] Update child-story issue descriptions with independent points: 3, 3, 2, 2 and 3.
+- [x] Nest US-07.1–US-07.5 under parent epic #11 in the Project hierarchy.
+- [x] Map all 18 Must FRs to at least one User Story and WBS task.
 - [x] Record the rationale for ordering the first five backlog stories.
-- [x] Prepare a four-iteration R1 sprint map and a capacity-based initial Sprint 1 velocity calculation.
-- [x] Select Sprint 1 stories totalling 11 SP against the 12 SP capacity forecast and define the Sprint Goal.
+- [x] Prepare the four-iteration R1 sprint map and Sprint Goals.
+- [x] Calculate an initial Sprint 1 capacity forecast of 12 SP from the P1 WBS assumptions.
+- [x] Select Sprint 1 stories totalling 11 SP.
+- [x] Define at least two Given/When/Then acceptance criteria for each Sprint 1 story.
 - [x] Create task issues #26–#29 for US-01.
-- [ ] Review and confirm the estimates, backlog order, capacity assumptions and Sprint 1 selection with the second team member.
-- [ ] Validate the capacity forecast against the finalized P1 Gantt/resource-load baseline.
-- [ ] Set the child-story Points values in the GitHub Project custom field.
-- [ ] Add US-11 (#15), US-10 (#14) and US-01 (#5) to the Sprint 1 iteration in GitHub Projects and record the Sprint Goal.
+- [x] Add the GitHub Project URL to the repository README and this document.
+- [x] Write proposed DoR and DoD, linked to the applicable R1 NFRs.
+- [x] Add the PR template requiring `Refs #N` and peer approval.
+- [x] Create Points, Release and two-week Sprint fields; Sprint 1–4 are present.
+- [ ] Change repository visibility from Public to Private.
+- [ ] Verify Project privacy, repository linkage and collaborator access.
+- [ ] Verify the required Status values and configure both required workflows; disable Pull request merged → Done.
+- [ ] Set the Project Points values for US-07.1–US-07.5 (#19–#23).
+- [ ] Add US-11 (#15), US-10 (#14) and US-01 (#5) to Sprint 1 in the Project.
 - [ ] Link task issues #26–#29 as actual sub-issues under US-01 (#5).
+- [ ] Review and confirm the estimates, backlog order, capacity assumptions, sprint map and Sprint 1 selection with the second team member.
+- [ ] Validate the capacity forecast against the finalized P1 Gantt/resource-load baseline.
 - [ ] Obtain team approval of the proposed DoR and DoD.
 - [ ] Configure one-approval branch protection on `main`, or document the PR-only fallback in the DoD.
 - [ ] Complete at least one issue → branch → PR → review → approval example.
 - [ ] Create Git tag `d2` after final team review.
 
-**Current boundary:** The backlog estimate baseline, first-five ordering rationale, Sprint 1 capacity forecast, four-sprint R1 map, Sprint 1 Goal, acceptance criteria and US-01 task issues are documented. The team must confirm the planning assumptions, validate capacity against the finalized P1 Gantt, enter the child-story Points values in the Project, add Sprint 1 items and link #26–#29 as actual sub-issues. Project privacy/access, DoR/DoD approval, peer review and the final `d2` tag also remain to be completed.
+**Current boundary:** The documentation baseline, estimates, prioritization rationale, Sprint 1 forecast and R1 sprint map are prepared. The Project's custom-field values, Sprint 1 assignment and task parent links still need to be set in the UI. Team confirmation, final P1 capacity validation, repository privacy, access/workflow verification, peer review and the final `d2` tag remain outstanding.
 
 ## 12. References
 
