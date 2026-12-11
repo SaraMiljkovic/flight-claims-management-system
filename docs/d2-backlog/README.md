@@ -2,7 +2,7 @@
 
 **GitHub Project:** [Flight Claims Management System — Product Backlog & Sprint Planning](https://github.com/users/SaraMiljkovic/projects/4/views/1)  
 **Repository:** [SaraMiljkovic/flight-claims-management-system](https://github.com/SaraMiljkovic/flight-claims-management-system)  
-**Project status:** The board has been created. Its repository link, privacy, access, fields and workflows still require verification in GitHub Projects.
+**Project status:** The board has been created and displays Title, Status, Release, Points and Sprint fields. Four two-week sprint iterations are present. Project access and workflow rules still require final verification.
 
 ## 1. Purpose and source baseline
 
@@ -161,7 +161,7 @@ R2 stories follow R1 because they are Should requirements. R3 dashboard metrics 
 
 ## 7. Sprint and Release plan
 
-R1 covers eight weeks / 40 working days. The GitHub Project is configured with four two-week iterations:
+R1 covers eight weeks / 40 working days. The GitHub Project currently contains four two-week iterations:
 
 | Iteration | Planned period | Sprint Goal | Stories | Planned points |
 |---|---|---|---|---:|
@@ -291,9 +291,9 @@ The board has been created by the team. The following settings cannot be verifie
 - Configure Status values: Backlog, Ready, In Progress, Review, Acceptance, Done.
 - Configure Item added → Backlog and Item closed → Done.
 - Disable the Pull request merged → Done workflow.
-- Add all 14 initial stories and the five US-07 child stories.
+- Add all 14 initial stories and the five US-07 child stories (19 story issues in total, including the five children).
 - Set the child-story Points custom field values: #19 = 3, #20 = 3, #21 = 2, #22 = 2, #23 = 3.
-- Configure the formal US-07 parent/child relationship if supported by the Project interface.
+- The five US-07 child stories are nested under parent epic #11 in the Project hierarchy.
 - Add US-11 (#15), US-10 (#14) and US-01 (#5) to Sprint 1; set the Sprint Goal and keep the 11 SP selection within the 12 SP capacity forecast.
 - Add Sprint 1 tasks #26–#29 as actual sub-issues under US-01 (#5) using the GitHub Sub-issues control.
 - Ensure branch protection on `main` requires one approval. If this is unavailable, retain the PR-only rule and mandatory approval in the DoD.
@@ -303,11 +303,9 @@ The board has been created by the team. The following settings cannot be verifie
 
 **Repository visibility warning:** GitHub currently reports this repository as **Public**, while the P2 instructions require a **Private** repository. Change its visibility to Private before submission. The Project must also be Private.
 
-### Sprint planning and capacity — currently blocked
+### Capacity assumption to validate
 
-R1 is an eight-week / 40-working-day plan, corresponding to four two-week iterations. However, the current repository contains a draft WBS, not the approved P1 GanttProject schedule/baseline. The WBS itself says task durations, dependencies, workload and resource conflicts remain to be planned. Its listed hypothetical resources at 100% availability are not enough on their own to establish the Sprint 1 capacity calculation.
-
-Therefore, the Sprint 1 velocity, story allocation and Sprint Goal are intentionally left pending. They must be derived from the completed P1 Gantt/resource-load data and the team's agreed estimates; no sample velocity is copied and no unsupported point total is assumed.
+The 12-SP Sprint 1 capacity is an initial forecast based on the current P1 WBS resource table and the explicit focus-factor / point-calibration assumptions in §7.1. It must be checked against the finalized P1 Gantt and reviewed by both team members before the Sprint 1 iteration is treated as committed.
 
 ## 11. Remaining P2 checklist
 
@@ -325,8 +323,8 @@ Therefore, the Sprint 1 velocity, story allocation and Sprint Goal are intention
 - [ ] Change repository visibility from Public to Private.
 - [ ] Verify that the GitHub Project is linked to this repository and is Private.
 - [ ] Invite the other team member (Write) and instructor (at least Read) to the Project.
-- [ ] Configure Points, Release and two-week Sprint iteration fields.
-- [ ] Configure Status values and the two required workflows; disable Pull request merged → Done.
+- [x] Create Points, Release and two-week Sprint iteration fields; Sprint 1–4 are present.
+- [ ] Verify Status values and configure the two required workflows; disable Pull request merged → Done.
 - [ ] Add all 19 Issues to the Project and configure US-07 parent/child links.
 - [x] Record a Fibonacci estimation baseline for all original stories and independently estimate the five US-07 child stories.
 - [x] Record the rationale for ordering the first five backlog stories.
@@ -336,7 +334,7 @@ Therefore, the Sprint 1 velocity, story allocation and Sprint Goal are intention
 - [ ] Review and confirm the estimates, backlog order, capacity assumptions and Sprint 1 selection with the second team member.
 - [ ] Validate the capacity forecast against the finalized P1 Gantt/resource-load baseline.
 - [ ] Set the child-story Points values in the GitHub Project custom field.
-- [ ] Add Sprint 1 stories to the Sprint 1 iteration in GitHub Projects.
+- [ ] Add US-11 (#15), US-10 (#14) and US-01 (#5) to the Sprint 1 iteration in GitHub Projects and record the Sprint Goal.
 - [ ] Link task issues #26–#29 as actual sub-issues under US-01 (#5).
 - [ ] Obtain team approval of the proposed DoR and DoD.
 - [ ] Configure one-approval branch protection on `main`, or document the PR-only fallback in the DoD.
