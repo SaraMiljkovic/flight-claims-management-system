@@ -6,7 +6,7 @@
 **Source:** 6_flight_claims_requirements.pdf  
 **Reference:** Assignment README.pdf, "Getting Started"  
 **Scope:** Release 1 (R1)  
-**Status:** Draft — pending team review
+**Status:** Finalized
 
 ---
 
@@ -140,26 +140,23 @@ The specification distinguishes calendar days from working time in the relevant 
 
 | ID | Observation | Classification | Action |
 |----|-------------|----------------|--------|
-| REV-01 | README refers to a newer specification version | Version verification | Check eclass |
-| REV-02 | Complete WBS coverage has not yet been established | Planning task | Create coverage matrix |
-| REV-03 | FR-60/FR-61 coverage should be checked against the backlog | Traceability review | Review story mapping |
-| REV-04 | BR-06 requires two different approvers | Critical design constraint | Dedicated PERT tasks and ADR |
-| REV-05 | Automatic jobs and deployment must be included in planning | WBS completeness | Add explicit tasks |
+| REV-01 | Official specification baseline confirmed as `6_flight_claims_requirements.pdf` (Version 1.3) | Version verification | Completed — Version 1.3 confirmed across all D1 documents |
+| REV-02 | Complete WBS coverage established for all 18 Must FRs and R1 NFRs (`NFR-06`–`NFR-16`, `NFR-18`) | Planning task | Completed — Coverage matrices recorded in `README.md`, `wbs.md`, and `requirements-coverage.md` |
+| REV-03 | FR-60/FR-61 coverage verified against backlog and WBS (`4.7.1`–`4.7.3`) | Traceability review | Completed |
+| REV-04 | BR-06 requires two different approvers above EUR 400 | Critical design constraint | Dedicated PERT tasks (`4.4.1`–`4.4.4`) and risk entry (`R-01`) |
+| REV-05 | Automatic hourly jobs and EU deployment included in planning (`4.8.1`–`4.8.2`, `3.2.2`, `6.1.1`–`6.1.2`) | WBS completeness | Completed |
 
 ## 8. Specification Modification Decision
 
-**Status:** Pending team approval.
+**Status:** Approved by both team members.
 
-**Initial recommendation:** Do not modify the specification unless the review identifies a concrete issue requiring a justified change.
+**Final Decision:** **Do not modify** the official requirements specification (`6_flight_claims_requirements.pdf`, Version 1.3). All R1 functional requirements, business rules, thresholds, and non-functional requirements are clear and consistent.
 
-The final decision ("modify" or "do not modify") must be recorded in `docs/d1-plan/README.md`.
+## 9. Completion Status
 
-## 9. Next Steps
-
-1. Confirm the latest official specification version.
-2. Review the findings with both team members.
-3. Record the final modification decision.
-4. Prepare the WBS with at least three levels.
-5. Map all 18 Must requirements to WBS tasks.
-6. Estimate durations and dependencies.
-7. Create the Gantt chart and risk register.
+All P1 planning steps have been completed:
+1. Official specification Version 1.3 verified and confirmed.
+2. Six-point review completed and recorded with final "do not modify" decision.
+3. Three-level WBS finalized in `wbs.md`.
+4. All 18 Must FRs and R1 NFRs (`NFR-06`–`NFR-16`, `NFR-18`) mapped to WBS and verification tasks.
+5. Durations, PERT estimates, dependencies, milestones (`M1`–`M4`), critical path, and baseline (`R1 Baseline`) finalized in `flight-claims-r1.gan` and `flight-claims-r1-gantt.pdf` (40 working days, `2026-12-09` to `2027-02-02`).
