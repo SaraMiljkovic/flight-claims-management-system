@@ -1,11 +1,10 @@
-
 # Work Breakdown Structure (WBS)
 ## Flight Claims Management System — Release 1
 
 **Deliverable:** P1 — Project Planning  
 **Scope:** R1 (MVP)  
-**Target duration:** 40 working days  
-**Status:** Draft — pending estimation and team review
+**Target duration:** 40 working days (41 working days including final acceptance milestone M4)  
+**Status:** Finalized — aligned with `flight-claims-r1.gan` (`2026-12-09` to `2027-02-03`)
 
 ---
 
@@ -23,7 +22,7 @@ It is based on:
 
 Each leaf task has one accountable resource and a specific deliverable.
 
-Durations, dependencies and workload will be added during Gantt planning.
+Durations, dependencies, milestones, critical path and baseline (`R1 Baseline`) are defined and maintained in `flight-claims-r1.gan` and exported to `flight-claims-r1-gantt.pdf`.
 
 ## 2. Project Resources
 
@@ -208,6 +207,8 @@ These are hypothetical project resources, not the student team members.
 
 ## 4. Mandatory Requirements Coverage
 
+### 4.1 Functional Requirements Mapping (Must FRs)
+
 | Requirement | WBS Tasks |
 |---|---|
 | FR-01 | 4.1.1, 4.1.5 |
@@ -229,9 +230,28 @@ These are hypothetical project resources, not the student team members.
 | FR-60 | 4.7.1, 4.7.2 |
 | FR-61 | 4.7.2, 4.7.3 |
 
-**Coverage:** 18/18 Must FRs mapped to planned tasks.
+**Functional Coverage:** 18/18 Must FRs mapped to planned tasks.
 
-This confirms mapping coverage, not completed implementation or testing.
+### 4.2 Non-Functional Requirements Mapping (R1 Mandatory NFRs)
+
+| Requirement | Description | WBS Tasks |
+|---|---|---|
+| NFR-06 | Non-blocking email delivery & 24h retry policy | 2.2.4, 4.5.3, 5.1.4 |
+| NFR-07 | Secure password hashing & session protection | 2.1.3, 4.1.1, 5.1.1, 5.2.1 |
+| NFR-08 | HTTPS transport security & secret management | 3.2.3, 5.2.1 |
+| NFR-09 | Claim isolation, IBAN masking & audit redaction | 2.1.3, 4.1.3, 4.6.1, 4.7.2, 5.1.1, 5.2.1 |
+| NFR-10 | Immutable audit trail & RBAC enforcement | 4.1.2, 4.7.1, 4.7.2, 5.1.1, 5.2.1 |
+| NFR-11 | Passenger claim submission usability (≤ 3 steps) | 2.2.3, 4.2.4, 5.2.2 |
+| NFR-12 | WCAG 2.1 Level AA accessibility compliance | 2.2.3, 4.1.5, 4.2.4, 4.3.5, 5.2.2 |
+| NFR-13 | Bilingual interface support (Greek & English) | 2.2.3, 4.1.5, 4.2.4, 4.3.5, 5.2.2 |
+| NFR-14 | Modern desktop & mobile browser compatibility | 2.2.3, 4.2.4, 4.3.5, 5.2.2 |
+| NFR-15 | Automated test coverage ≥ 80% | 3.2.1, 5.1.1–5.1.4, 5.2.3 |
+| NFR-16 | Reproducible container startup & deployment | 3.1.3, 6.1.1, 5.2.3, 6.1.2 |
+| NFR-18 | EU-hosted production infrastructure & GDPR compliance | 3.2.2, 5.2.1, 6.1.2 |
+
+*(Note: NFR-01–NFR-05 performance/scaling targets and NFR-17 external integration resilience apply to later releases beyond R1 scope.)*
+
+This confirms mapping coverage across all R1 functional and non-functional requirements, not completed implementation or testing.
 
 ## 5. R1 Scope Boundaries
 
@@ -255,7 +275,7 @@ The mandatory BPMN coursework deliverable P4 must nevertheless model the BR-10�
 
 - The reference team contains PM and developers A–D.
 - Initial resource availability is 100%.
-- R1 targets 40 working days.
+- R1 targets 40 working days (completed on `2027-02-02` with final acceptance milestone M4 on `2027-02-03`).
 - The existing corporate SMTP service is used.
 - Production data is hosted within the EU.
 - A relational open-source database is used.
@@ -274,17 +294,11 @@ The following tasks are candidates for PERT analysis:
 
 At least the four-eyes approval work must receive dedicated PERT estimation, as required by the specification.
 
-## 8. Pending Planning Work
+## 8. Planning Completion Summary
 
-- Review and refine task granularity.
-- Confirm responsible resources.
-- Estimate leaf-task durations.
-- Define task dependencies.
-- Resolve resource conflicts.
-- Create milestones.
-- Identify the critical path.
-- Save the GanttProject baseline.
-- Finalize the risk register.
-- Record the specification modification decision.
+All P1 planning activities for Release 1 have been finalized and synchronized across deliverables:
 
-This WBS is a draft for the Gantt planning process.
+- **Task Granularity & Ownership:** All 52 WBS leaf tasks are defined with single accountable resources (`PM`, `A`, `B`, `C`, `D`) and concrete deliverables.
+- **Duration & PERT Estimation:** Leaf-task durations are estimated and documented in `README.md`, including three-point PERT estimation for high-uncertainty tasks (`4.3.2`, `4.4.2`, `4.4.3`, `4.5.3`, `4.8.2`).
+- **Schedule, Dependencies & Critical Path:** All tasks, predecessors, milestones (`M1`–`M4`), and the critical path are modeled in `flight-claims-r1.gan` and exported to `flight-claims-r1-gantt.pdf` (`2026-12-09` to `2027-02-03`).
+- **Baseline & Risk Management:** The approved schedule is saved as `R1 Baseline` in GanttProject, and the R1 risk register and specification modification decisions are finalized in `README.md`.
