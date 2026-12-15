@@ -14,6 +14,8 @@ All **18 mandatory functional requirements (`Must` FRs)** of Release 1 are mappe
 
 All **12 R1 non-functional requirements (`NFR-06`–`NFR-16`, `NFR-18`)** are mapped to design/implementation tasks and explicit verification tasks in Phase 5 and Phase 6 (`NFR-01`–`NFR-05` and `NFR-17` apply to final delivery per Section 8 of the official specification).
 
+The [final delivery criteria](specification-review.md#final-delivery-criteria) cover `NFR-01`–`NFR-05` and `NFR-17`. Across the system, log every HTTP request with a correlation ID and expose latency, error rate and queue size metrics.
+
 This review confirms planning traceability coverage, not implementation or test completion.
 
 ---
@@ -57,8 +59,8 @@ Per Section 8 of the official specification, `NFR-06`–`NFR-16` and `NFR-18` ar
 | **NFR-11** | Staff usability after 2 hours of training (≤ 2 errors/hour) | `2.2.3`, `4.3.5`, `4.4.4`, `4.6.3`, `6.2.1`, `6.2.2` | `5.2.2` |
 | **NFR-12** | Passenger claim submission in no more than 3 steps | `2.2.3`, `4.2.4` | `5.2.2` |
 | **NFR-13** | WCAG 2.1 Level AA accessibility compliance | `2.2.3`, `4.1.5`, `4.2.4`, `4.3.5` | `5.2.2` |
-| **NFR-14** | Browser compatibility (latest Chrome, Firefox, Edge, Safari) & ≥ 360px width | `2.2.3`, `4.2.4`, `4.3.5` | `5.2.2` |
-| **NFR-15** | At least 80% automated test coverage | `3.2.1`, `5.1.1`–`5.1.4` | `5.2.3` |
+| **NFR-14** | Support the latest two versions of each browser (Chrome, Firefox, Edge and Safari) and viewport widths ≥ 360px | `2.2.3`, `4.2.4`, `4.3.5` | `5.2.2` |
+| **NFR-15** | Automated test coverage of ≥ 80% of new code | `3.2.1`, `5.1.1`–`5.1.4` | `5.2.3` |
 | **NFR-16** | Containerization & one-command local startup | `3.1.3`, `6.1.1` | `5.2.3`, `6.1.2` |
 | **NFR-18** | Automated CI pipeline (build, tests & security checks) | `3.2.1` | `5.2.3`, `6.1.2` |
 

@@ -3,7 +3,7 @@
 
 **Course:** Design and Development of Information Systems (UNIWA)  
 **Deliverable:** P1 — Project Planning (`git tag d1`)  
-**Baseline Specification:** `6_flight_claims_requirements.pdf` (Version 1.3)  
+**Original planning baseline:** `6_flight_claims_requirements.pdf` (Version 1.3). The NFR criteria below follow Section 8 of Version 1.5.\
 **Target R1 Duration:** 8 weeks (40 working days)
 
 ---
@@ -25,7 +25,7 @@ In accordance with §1.5 of the specification and the assignment guidelines, R1 
 | **A** | Senior Backend Developer | System architecture, DB schema, security/IBAN isolation, state machine, four-eyes approval (`BR-06`), and immutable history | 100% |
 | **B** | Backend Developer | Authentication, claim submission/routing, team queues, messaging, email notifications/retries, payment registration, and 30-day scheduled jobs | 100% |
 | **C** | Frontend Developer | UI/UX wireframes, passenger portal (≤ 3 steps, WCAG 2.1 AA, EL/EN), and internal staff/senior/finance/admin interfaces | 100% |
-| **D** | DevOps & QA Engineer | Dev/DB/container setup, CI pipeline, EU deployment environment, functional/integration/security testing (≥ 80% coverage), and production rollout | 100% |
+| **D** | DevOps & QA Engineer | Dev/DB/container setup, CI pipeline, EU deployment environment, functional/integration/security testing (≥ 80% automated test coverage of new code), and production rollout | 100% |
 
 ---
 
@@ -34,7 +34,7 @@ In accordance with §1.5 of the specification and the assignment guidelines, R1 
 * **R1 Scope:** Covers all **18 `Must` functional requirements** (`FR-01`–`FR-04`, `FR-10`–`FR-13`, `FR-20`–`FR-24`, `FR-31`–`FR-33`, `FR-60`–`FR-61`), the 7-state claim lifecycle (§5.2) including hourly scheduled jobs for 30-calendar-day timeouts, and the **12 R1 non-functional requirements** (`NFR-06`–`NFR-16`, `NFR-18`).
 * **Verification Scope Separation (§8):**
   * **R1 Checkpoint (`NFR-06`–`NFR-16`, `NFR-18`):** Verified during R1 testing and pre-release gates (Phase 5 & Phase 6).
-  * **Final Delivery (`NFR-01`–`NFR-05`, `NFR-17`):** Performance/scaling thresholds (`NFR-01`–`NFR-05`) and external integration observability (`NFR-17`, tied to `FR-17` in R2) apply to later releases beyond R1.
+  * **Final Delivery (`NFR-01`–`NFR-05`, `NFR-17`):** See the [final delivery criteria](specification-review.md#final-delivery-criteria) for API and list response times, capacity, availability, zero-downtime deployment and system-wide observability.
 * **Deferred to R2/R3:** Attachments (`FR-14`), advanced search (`FR-15`), external REST API (`FR-16`), flight data integration (`FR-17`), internal notes & senior reassignment (`FR-25`–`FR-26`), duplicate detection (`FR-27`), automatic compensation calculation (`FR-28`), deadline calculation/escalation (`FR-40`–`FR-43`), and dashboards/exports (`FR-50`–`FR-52`).
 * **Operational Assumptions:** Existing corporate SMTP server (`C-02`), EU-hosted cloud infrastructure (`C-01`), open-source relational database (`C-03`), bilingual UI in Greek and English (`C-04`), weekly Product Owner availability (`A-02`), and no legacy spreadsheet data migration (`A-03`).
 
@@ -56,7 +56,8 @@ For high-risk and uncertain tasks identified in `wbs.md` (§7), expected duratio
 
 ## 5. Schedule Summary, Critical Path & Milestones
 
-* **Total Planned Duration:** **40 working days** of execution (`2026-12-09` to `2027-02-02`, with final acceptance milestone `M4` on `2027-02-03`).
+* **Total Planned Duration:** 40 weekdays from `2026-12-09` through `2027-02-02` inclusive. M4 is a zero-duration acceptance milestone on `2027-02-03`.
+* Planning assumption: Monday–Friday are working days, with no public holiday exceptions.
 * **Critical Path:** `1.1.1` → `1.1.2` → `1.1.3` → `M1` → `2.1.1` → `2.1.2` → `2.1.3` → `2.2.1` → `2.2.2` → `M2` → `4.1.2` → `4.1.3` → `4.3.2` → `4.3.3` → `4.4.1` → `4.4.2` → `4.4.3` → `4.6.2` → `4.7.1` → `4.8.1` → `4.8.2` → `M3` → `5.1.1` → `5.1.2` → `5.1.3` → `5.1.4` → `5.2.1` → `5.2.2` → `5.2.3` → `6.1.1` → `6.1.2` → `M4` (with `6.2.3` running in parallel on `2027-02-02` into `M4`).
 * **Key Milestones:**
   * **M1 (`2026-12-15`):** R1 Plan & WBS Approved (`1.1.3` complete)
@@ -105,8 +106,8 @@ Per Section 8 of the official specification, `NFR-06`–`NFR-16` and `NFR-18` ar
 | **NFR-11** | Staff usability after 2 hours of training (≤ 2 errors/hour) | `2.2.3`, `4.3.5`, `4.4.4`, `4.6.3`, `6.2.1`, `6.2.2` | `5.2.2` |
 | **NFR-12** | Passenger claim submission in no more than 3 steps | `2.2.3`, `4.2.4` | `5.2.2` |
 | **NFR-13** | WCAG 2.1 Level AA accessibility compliance | `2.2.3`, `4.1.5`, `4.2.4`, `4.3.5` | `5.2.2` |
-| **NFR-14** | Browser compatibility (latest Chrome, Firefox, Edge, Safari) & ≥ 360px width | `2.2.3`, `4.2.4`, `4.3.5` | `5.2.2` |
-| **NFR-15** | At least 80% automated test coverage | `3.2.1`, `5.1.1`–`5.1.4` | `5.2.3` |
+| **NFR-14** | Support the latest two versions of each browser (Chrome, Firefox, Edge and Safari) and viewport widths ≥ 360px | `2.2.3`, `4.2.4`, `4.3.5` | `5.2.2` |
+| **NFR-15** | Automated test coverage of ≥ 80% of new code | `3.2.1`, `5.1.1`–`5.1.4` | `5.2.3` |
 | **NFR-16** | Containerization & one-command local startup | `3.1.3`, `6.1.1` | `5.2.3`, `6.1.2` |
 | **NFR-18** | Automated CI pipeline (build, tests & security checks) | `3.2.1` | `5.2.3`, `6.1.2` |
 

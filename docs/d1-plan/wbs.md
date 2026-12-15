@@ -3,7 +3,7 @@
 
 **Deliverable:** P1 — Project Planning  
 **Scope:** R1 (MVP)  
-**Target duration:** 40 working days (41 working days including final acceptance milestone M4)  
+**Target duration:** 40 weekdays (8 weeks)\
 **Status:** Finalized — aligned with `flight-claims-r1.gan` (`2026-12-09` to `2027-02-03`)
 
 ---
@@ -246,12 +246,12 @@ Per Section 8 of the official specification, R1 verifies `NFR-06`–`NFR-16` and
 | NFR-11 | Staff usability after 2 hours of training (≤ 2 errors/hour) | 2.2.3, 4.3.5, 4.4.4, 4.6.3, 6.2.1, 6.2.2 | 5.2.2 |
 | NFR-12 | Passenger claim submission in no more than 3 steps | 2.2.3, 4.2.4 | 5.2.2 |
 | NFR-13 | WCAG 2.1 Level AA accessibility compliance | 2.2.3, 4.1.5, 4.2.4, 4.3.5 | 5.2.2 |
-| NFR-14 | Browser compatibility (latest Chrome, Firefox, Edge, Safari) & ≥ 360px width | 2.2.3, 4.2.4, 4.3.5 | 5.2.2 |
-| NFR-15 | At least 80% automated test coverage | 3.2.1, 5.1.1–5.1.4 | 5.2.3 |
+| NFR-14 | Support the latest two versions of each browser (Chrome, Firefox, Edge and Safari) and viewport widths ≥ 360px | 2.2.3, 4.2.4, 4.3.5 | 5.2.2 |
+| NFR-15 | Automated test coverage of ≥ 80% of new code | 3.2.1, 5.1.1–5.1.4 | 5.2.3 |
 | NFR-16 | Containerization & one-command local startup | 3.1.3, 6.1.1 | 5.2.3, 6.1.2 |
 | NFR-18 | Automated CI pipeline (build, tests & security checks) | 3.2.1 | 5.2.3, 6.1.2 |
 
-*(Note: `NFR-01`–`NFR-05` performance/scaling targets and `NFR-17` observability with correlation IDs and monitoring metrics belong to the final delivery verification scope.)*
+See the [final delivery criteria](specification-review.md#final-delivery-criteria) for `NFR-01`–`NFR-05` and system-wide correlation IDs and metrics (`NFR-17`).
 
 This confirms mapping coverage across all R1 functional and non-functional requirements, not completed implementation or testing.
 
@@ -277,7 +277,8 @@ The mandatory BPMN coursework deliverable P4 must nevertheless model the BR-10�
 
 - The reference team contains PM and developers A–D.
 - Initial resource availability is 100%.
-- R1 targets 40 working days (completed on `2027-02-02` with final acceptance milestone M4 on `2027-02-03`).
+- R1 execution spans 40 weekdays from `2026-12-09` through `2027-02-02` inclusive. M4 is a zero-duration acceptance milestone on `2027-02-03`.
+- Planning assumption: Monday–Friday are working days, with no public holiday exceptions.
 - The existing corporate SMTP service is used.
 - Production data is hosted within the EU.
 - A relational open-source database is used.

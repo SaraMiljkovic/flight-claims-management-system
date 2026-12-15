@@ -2,7 +2,7 @@
 
 ## Flight Claims Management System
 
-**Source:** `6_flight_claims_requirements.pdf` (Version 1.3)  
+**Source:** `6_flight_claims_requirements.pdf`. The original review used Version 1.3. The NFR check uses Version 1.5, Section 8.\
 **Reference:** Assignment README.pdf, "Getting Started"  
 **Scope:** Release 1 (R1)  
 **Status:** Ready for Final Team Approval (PR #4)
@@ -20,7 +20,7 @@
 - Product Owner: Senior claims reviewer.
 - Reference development team: Project Manager and developers A–D.
 - R1 scope: 18 `Must` functional requirements and R1 non-functional requirements (`NFR-06`–`NFR-16`, `NFR-18`).
-- Final delivery (`NFR-01`–`NFR-05`, `NFR-17`), R2, and R3 require separate releases.
+- Final delivery includes verification of `NFR-01`–`NFR-05` and system-wide correlation IDs and metrics (`NFR-17`).
 
 **Finding:** The specification provides the main planning constraints.
 
@@ -99,7 +99,8 @@ The following activities are explicitly included in the WBS and Gantt schedule:
 
 | Constraint | Specified Value |
 |------------|-----------------|
-| R1 duration | 40 working days (`2026-12-09` to `2027-02-02`, `M4` on `2027-02-03`) |
+| R1 duration | 40 weekdays from `2026-12-09` through `2027-02-02` inclusive. M4 is a zero-duration acceptance milestone on `2027-02-03`. |
+| Calendar | Planning assumption: Monday–Friday are working days, with no public holiday exceptions. |
 | Four-eyes threshold | Approval amount > EUR 400 |
 | Direct approval | Amount <= EUR 400 |
 | Standard approval ceiling | EUR 600 |
@@ -111,10 +112,23 @@ The following activities are explicitly included in the WBS and Gantt schedule:
 | PNR length | 6 characters |
 | Staff usability target | ≤ 2 errors/hour after 2 hours of training (`NFR-11`) |
 | Passenger submission flow | ≤ 3 steps (`NFR-12`) |
-| Responsive viewport minimum | ≥ 360px screen width (`NFR-14`) |
-| Automated test coverage | ≥ 80% (`NFR-15`) |
+| Browser and viewport support | Latest two versions each of Chrome, Firefox, Edge and Safari, with viewport widths ≥ 360px (`NFR-14`) |
+| Automated test coverage | ≥ 80% of new code (`NFR-15`) |
 
 **Finding:** All R1 thresholds, units, validation rules, and security constraints are explicitly defined and reflected in WBS tasks `4.1.1`–`4.8.2` and verification tasks `5.1.1`–`5.2.3`.
+
+### Final delivery criteria
+
+Section 8 of Version 1.5 assigns these checks to final system delivery, after R1.
+
+| ID | Acceptance criterion | Verification |
+|----|----------------------|--------------|
+| NFR-01 | With 300 concurrent users, 95% of API requests complete in < 300 ms. | Load test |
+| NFR-02 | The claims list loads in < 2 seconds for queues of up to 2,000 claims. | Load test |
+| NFR-03 | Support 60,000 new claims per year and retain five years of history while continuing to meet NFR-01. | Test with synthetic data |
+| NFR-04 | Monthly availability is ≥ 99.5%, measured around the clock for the passenger portal and during business hours for staff. | Availability monitoring |
+| NFR-05 | Deploy new releases without interrupting service (zero downtime). | Deployment pipeline test |
+| NFR-17 | Across the system, log every HTTP request with a correlation ID and expose metrics for latency, error rate and queue size. | Review monitoring data |
 
 ---
 
@@ -122,7 +136,7 @@ The following activities are explicitly included in the WBS and Gantt schedule:
 
 | ID | Observation | Classification | Status / Action |
 |----|-------------|----------------|-----------------|
-| REV-01 | Official specification baseline confirmed as `6_flight_claims_requirements.pdf` (Version 1.3) | Version verification | Completed — Version 1.3 referenced across all D1 documents |
+| REV-01 | Official specification baseline confirmed as `6_flight_claims_requirements.pdf` (Version 1.3) | Version verification | Original review completed against Version 1.3. Section 8 checked against Version 1.5. |
 | REV-02 | Complete WBS and verification coverage established for all 18 Must FRs and R1 NFRs (`NFR-06`–`NFR-16`, `NFR-18`) | Planning task | Completed — Matrices recorded in `README.md`, `wbs.md`, and `requirements-coverage.md` |
 | REV-03 | FR-60/FR-61 coverage verified against backlog and WBS (`4.7.1`–`4.7.3`) | Traceability review | Completed |
 | REV-04 | BR-06 requires two different approvers above EUR 400 | Critical design constraint | Dedicated PERT tasks (`4.4.1`–`4.4.4`) and risk entry (`R-01`) |
