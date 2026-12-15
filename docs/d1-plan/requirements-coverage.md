@@ -1,18 +1,26 @@
 # R1 Requirements-to-WBS and Product Backlog Coverage
 
 **Project:** Flight Claims Management System  
-**Deliverables:** P1 traceability / P2 Product Backlog  
-**Status:** Draft — pending review by both team members
+**Deliverables:** P1 Project Planning (`d1`) / P2 Product Backlog Traceability  
+**Status:** Finalized
+
+---
 
 ## Summary
 
-The 18 mandatory functional requirements (Must FRs) are mapped to:
-1. At least one WBS task in `docs/d1-plan/wbs.md`.
-2. At least one User Story in the P2 Product Backlog.
+All **18 mandatory functional requirements (`Must` FRs)** of Release 1 are mapped to:
+1. At least one concrete WBS leaf task in `docs/d1-plan/wbs.md` (with earlier task-description refinements for `FR-03`, `FR-10`, `FR-21`, `FR-22`, and `FR-60` now incorporated directly into the finalized WBS).
+2. At least one User Story in the P2 Product Backlog (`docs/d2-backlog/README.md`).
 
-This is a planning traceability check. It does not mean that functionality has been implemented or tested.
+All **12 R1 non-functional requirements (`NFR-06`–`NFR-16`, `NFR-18`)** are mapped to design/implementation tasks and explicit verification tasks in Phase 5 and Phase 6 (`NFR-01`–`NFR-05` and `NFR-17` apply to final delivery per Section 8 of the official specification).
 
-## Requirements coverage matrix
+The [final delivery criteria](specification-review.md#final-delivery-criteria) cover `NFR-01`–`NFR-05` and `NFR-17`. Across the system, log every HTTP request with a correlation ID and expose latency, error rate and queue size metrics.
+
+This review confirms planning traceability coverage, not implementation or test completion.
+
+---
+
+## Mandatory Functional Requirements Coverage Matrix (18/18 Must FRs)
 
 | Requirement | WBS Task(s) | Product Backlog Story | Coverage |
 |---|---|---|---|
@@ -35,30 +43,39 @@ This is a planning traceability check. It does not mean that functionality has b
 | FR-60 | 4.7.1, 4.7.2 | [US-14 #18](https://github.com/SaraMiljkovic/flight-claims-management-system/issues/18) | WBS + Story |
 | FR-61 | 4.7.2, 4.7.3 | [US-14 #18](https://github.com/SaraMiljkovic/flight-claims-management-system/issues/18) | WBS + Story |
 
-**Coverage result: 18/18 Must FRs have both WBS task and User Story references.**
+---
 
-## WBS refinements requiring team confirmation
+## R1 Non-Functional Requirements Coverage (`NFR-06`–`NFR-16`, `NFR-18`)
 
-The previous P1 review identified the following requirements for more precise task descriptions. They should be checked against the current WBS during the team's P1 review:
+Per Section 8 of the official specification, `NFR-06`–`NFR-16` and `NFR-18` are verified at R1 delivery, whereas `NFR-01`–`NFR-05` and `NFR-17` apply to final delivery:
 
-| Requirement | WBS Task | Review point |
-|---|---|---|
-| FR-03 | 4.1.3 | Confirm all claim visibility and IBAN restrictions are explicit |
-| FR-10 | 4.2.1 | Confirm all required fields and input validation are explicit |
-| FR-21 | 4.3.2 | Confirm concurrent claim acquisition cannot create multiple owners |
-| FR-22 | 4.3.3, 4.6.2 | Confirm amount limits, rejection rules and payment details are explicit |
-| FR-60 | 4.7.1 | Confirm all mandatory audit events are included |
+| NFR ID | Requirement Focus (Specification §8) | Implementation / Setup Tasks | Verification Tasks |
+|---|---|---|---|
+| **NFR-06** | Non-blocking email delivery & retry handling up to 24h | `2.2.4`, `4.5.3` | `5.1.4` |
+| **NFR-07** | HTTPS transport (`TLS 1.2+`) & secure password hashing (`bcrypt`/`argon2`) | `2.1.3`, `3.2.3`, `4.1.1` | `5.1.1`, `5.2.1` |
+| **NFR-08** | No high-severity OWASP Top 10 vulnerabilities | `2.1.3`, `3.2.3`, `4.1.1`–`4.1.3`, `4.2.1` | `5.2.1` |
+| **NFR-09** | Access isolation & protection of passenger requests and IBAN data | `2.1.3`, `4.1.3`, `4.6.1`, `4.7.2` | `5.1.1`, `5.2.1` |
+| **NFR-10** | GDPR compliance, EU data storage & access audit logs | `3.2.2`, `4.7.1`, `4.7.2` | `5.1.1`, `5.2.1` |
+| **NFR-11** | Staff usability after 2 hours of training (≤ 2 errors/hour) | `2.2.3`, `4.3.5`, `4.4.4`, `4.6.3`, `6.2.1`, `6.2.2` | `5.2.2` |
+| **NFR-12** | Passenger claim submission in no more than 3 steps | `2.2.3`, `4.2.4` | `5.2.2` |
+| **NFR-13** | WCAG 2.1 Level AA accessibility compliance | `2.2.3`, `4.1.5`, `4.2.4`, `4.3.5` | `5.2.2` |
+| **NFR-14** | Support the latest two versions of each browser (Chrome, Firefox, Edge and Safari) and viewport widths ≥ 360px | `2.2.3`, `4.2.4`, `4.3.5` | `5.2.2` |
+| **NFR-15** | Automated test coverage of ≥ 80% of new code | `3.2.1`, `5.1.1`–`5.1.4` | `5.2.3` |
+| **NFR-16** | Containerization & one-command local startup | `3.1.3`, `6.1.1` | `5.2.3`, `6.1.2` |
+| **NFR-18** | Automated CI pipeline (build, tests & security checks) | `3.2.1` | `5.2.3`, `6.1.2` |
 
-## Critical requirement: FR-24 / BR-06
+---
 
-- An approval amount above €400 requires a proposal.
-- Confirmation must come from a different senior reviewer in the same team.
-- A returned proposal requires a comment.
-- The proposal and reviewer decisions must be recorded in the audit history.
-- The related Product Backlog item is [US-12 — #16](https://github.com/SaraMiljkovic/flight-claims-management-system/issues/16).
+## Critical Requirement: FR-24 / BR-06
+
+* Approval amount `> EUR 400` requires a proposal (`4.4.1`).
+* Confirmation must come from a different senior reviewer in the same team (`4.4.2`).
+* A returned proposal requires a mandatory comment (`4.4.3`).
+* The proposal and reviewer decisions must be recorded in the immutable audit history (`4.7.1`, `4.7.2`).
+* Related Product Backlog item: [US-12 #16](https://github.com/SaraMiljkovic/flight-claims-management-system/issues/16).
+
+---
 
 ## Conclusion
 
-The current planning documents provide a traceability path for all 18 Must functional requirements from the specification to the WBS and the P2 backlog. The five WBS refinement points above remain explicit review items until both team members confirm the task descriptions.
-
-This matrix confirms planning coverage only, not implementation or test completion.
+All **18/18 `Must` functional requirements** and **12/12 R1 non-functional requirements** (`NFR-06`–`NFR-16`, `NFR-18`) are traced to finalized WBS tasks, verification deliverables, and Product Backlog user stories. This document confirms planning coverage only, not implementation or test execution.

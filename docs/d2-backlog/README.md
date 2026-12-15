@@ -2,7 +2,7 @@
 
 **GitHub Project:** [Flight Claims Management System — Product Backlog & Sprint Planning](https://github.com/users/SaraMiljkovic/projects/4/views/1)  
 **Repository:** [SaraMiljkovic/flight-claims-management-system](https://github.com/SaraMiljkovic/flight-claims-management-system)  
-**Project status:** The board has been created and displays Title, Status, Release, Points and Sprint fields. Four two-week sprint iterations are present. Project access and workflow rules still require final verification.
+**Project status:** The board has been created and displays Title, Status, Release, Points and Sprint fields. Four two-week sprint iterations are present. The team has checked the workflow rules. Access checks are scheduled before submission.
 
 ## 1. Purpose and source baseline
 
@@ -10,7 +10,7 @@ This document records the Product Backlog for the Flight Claims Management Syste
 
 The official specification remains unchanged. Its 14 initial user stories, original indicative points and release assignments are retained as the baseline. Detailed acceptance criteria below clarify observable behavior using FR, BR and claim-lifecycle rules. Any refinement or proposed decomposition is explicitly identified.
 
-The original 14 stories retain the indicative Story Points from Section 10 as the initial planning baseline. The US-07 dashboard epic is decomposed into five independently estimated child stories. The backlog order, sprint allocation and capacity assumptions are documented below and remain subject to the team's review.
+The original 14 stories retain the indicative Story Points from Section 10 as the initial planning baseline. The US-07 dashboard epic is decomposed into five independently estimated child stories. The backlog order, sprint allocation and capacity assumptions were reviewed in [PR #25](https://github.com/SaraMiljkovic/flight-claims-management-system/pull/25#issuecomment-7651820547).
 
 ## 2. Team roles
 
@@ -87,7 +87,7 @@ The parent epic retains its original 13-point indicative estimate. For backlog t
 | US-07.4 | Separate outcome metrics | Denominators and filters can be refined | Shows approval and appeal outcomes | Uses decision and appeal records | Two related rates | Each rate has a defined denominator |
 | US-07.5 | Separate payment metric | Month grouping/display can be refined | Shows compensation expenditure | Uses payment date and amount | One monthly aggregation | Approved but unpaid claims are excluded |
 
-All five child issues contain their detailed user story, acceptance criteria and INVEST notes. Their current Story Points are also recorded in the issue descriptions. The corresponding **Points** values still need to be entered in the GitHub Project custom field.
+All five child issues contain their detailed user story, acceptance criteria and INVEST notes. Their current Story Points are also recorded in the issue descriptions. The Project **Points** field records the same estimates.
 
 ## 5. Must functional-requirement traceability
 
@@ -116,7 +116,7 @@ The assignment requires every Must FR to map to a story in P2, in addition to th
 
 **Coverage result: 18/18 Must FRs have at least one linked User Story.** This is a traceability assessment, not evidence that the system has been implemented or tested.
 
-The P1 coverage matrix at `docs/d1-plan/requirements-coverage.md` already contains the Story column and maps all 18 Must FRs to stories. The mapping remains a draft pending review by both team members.
+The [finalized P1 matrix](../d1-plan/requirements-coverage.md) maps all 18 Must FRs to WBS tasks and stories and lists verification tasks for all 12 R1 NFRs.
 
 
 ## 6. Backlog prioritization and estimation
@@ -161,7 +161,7 @@ R2 stories follow R1 because they are Should requirements. R3 dashboard metrics 
 
 ## 7. Sprint and Release plan
 
-R1 covers eight weeks / 40 working days. The GitHub Project currently contains four two-week iterations:
+P1 schedules 40 weekdays from 9 December 2026 through 2 February 2027, with no holiday exceptions. Acceptance (M4) is a zero-duration milestone on 3 February. The four GitHub iterations start two weekdays later than P1 execution. Sprint 4 includes M4 and ends on 4 February without extending the P1 work schedule.
 
 | Iteration | Planned period | Sprint Goal | Stories | Planned points |
 |---|---|---|---|---:|
@@ -188,7 +188,7 @@ For the initial capacity forecast, use a conservative planning calibration of **
 
 **Initial Sprint 1 velocity = 30 ÷ 2.5 = 12 Story Points.**
 
-This is a capacity-based planning estimate, not a universal conversion between hours and Story Points. It should be checked against the finalized P1 Gantt/resource loading and recalibrated using the team's actual Sprint 1 throughput.
+The [P1 Gantt](../d1-plan/flight-claims-r1.gan) assigns 25 person-days to A–D during 11–24 December, with no individual above 100% on any day. The 30 effective person-days represent estimated availability, while 25 measures scheduled work. The 12 SP forecast uses the team's planning assumptions. Recalibrate it using actual Sprint 1 throughput.
 
 Sprint 1 contains 11 SP, leaving 1 SP of planned capacity for small integration, review and correction work.
 
@@ -219,7 +219,7 @@ The following task issues have been created for US-01 (#5):
 | [#28](https://github.com/SaraMiljkovic/flight-claims-management-system/issues/28) | Route claims to the responsible team | FR-12, BR-04, BR-05 |
 | [#29](https://github.com/SaraMiljkovic/flight-claims-management-system/issues/29) | Protect beneficiary and IBAN data | FR-03, NFR-09, FR-60 |
 
-These task issues reference US-01 as their parent story. The GitHub parent/child relationship must be linked from the US-01 issue using the Sub-issues control so that they appear as actual sub-issues in the project hierarchy.
+Tasks #26–#29 are linked as sub-issues of US-01 (#5).
 
 ### 7.4 Release-to-sprint consistency
 
@@ -228,7 +228,7 @@ These task issues reference US-01 as their parent story. The GitHub parent/child
 - R3 dashboard work remains outside R1 and is represented by the US-07 child stories.
 - Sprint 4 includes final integration, regression verification and R1 acceptance alongside US-12 and US-14.
 
-## 8. Proposed Definition of Ready (DoR)
+## 8. Definition of Ready (DoR)
 
 A story is Ready for Sprint Planning when:
 
@@ -241,9 +241,9 @@ A story is Ready for Sprint Planning when:
 - The story is sufficiently small and independently understandable for a sprint.
 - The Product Owner has clarified open questions and the team has agreed an estimate.
 
-**Status:** Written proposal; both team members must review and approve it before it is treated as the team's agreed DoR.
+**Status:** Agreed working baseline for Team 88. Formal PR approval remains separate.
 
-## 9. Proposed Definition of Done (DoD)
+## 9. Definition of Done (DoD)
 
 A story is Done in the planned system when:
 
@@ -263,7 +263,7 @@ The requirements specification states that NFR-06 through NFR-16 and NFR-18 are 
 | NFR-06 | Email notifications are not lost during temporary SMTP unavailability and are retried for up to 24 hours. |
 | NFR-07 | Communication uses HTTPS (TLS 1.2+); passwords are stored only as bcrypt or argon2 hashes. |
 | NFR-08 | No high-severity OWASP Top 10 vulnerabilities remain at delivery. |
-| NFR-09 | Passenger data is isolated; Finance access and IBAN visibility follow the specified restrictions. |
+| NFR-09 | Across the UI and API, passengers see only their own claims. Finance sees only approved claims and cannot access attachments, messages or internal notes. Only Finance and the passenger concerned receive the IBAN. |
 | NFR-10 | Personal data is stored within the EU under GDPR requirements; staff access to claims and attachments is audited. |
 | NFR-11 | A new handler can use all claim-handling functions after two hours of training with no more than two errors per hour. |
 | NFR-12 | A passenger can submit a claim in no more than three steps from the portal home page. |
@@ -273,11 +273,11 @@ The requirements specification states that NFR-06 through NFR-16 and NFR-18 are 
 | NFR-16 | Each service runs in a container and the whole system starts locally with one command. |
 | NFR-18 | Changes to the main branch pass automated CI build, tests and security checks before deployment. |
 
-NFR-01 through NFR-05 and NFR-17 are specified for final delivery rather than the R1 checkpoint, so they are not treated as R1 completion gates here.
+The [final delivery criteria](../d1-plan/specification-review.md#final-delivery-criteria) cover NFR-01 through NFR-05 and NFR-17. These include response times, capacity, availability, zero-downtime deployment and system-wide observability. Every HTTP request must be logged with a correlation ID, with metrics for latency, error rate and queue size.
 
 **Coursework limitation:** The assignment deliverables are primarily design documents. The DoD above describes the planned system's completion standard; it must not be presented as evidence that implementation, automated tests, coverage checks or CI have actually been executed.
 
-**Status:** Written proposal; both team members must review and approve it before it is treated as the team's agreed DoD.
+**Status:** Agreed working baseline for Team 88. Formal PR approval remains separate.
 
 
 ## 10. GitHub Project setup and remaining configuration
@@ -286,29 +286,16 @@ NFR-01 through NFR-05 and NFR-17 are specified for final delivery rather than th
 
 The Project board currently contains the 14 original stories and five US-07 child stories. The visible board includes the Points, Release and Sprint fields, four two-week iterations (Sprint 1–4), and the US-07 child hierarchy under epic #11.
 
-The following items must be completed or verified directly in GitHub Projects:
+Team 88 checked the following board settings:
 
-- Confirm that the Project is linked to this repository and verify its privacy and collaborator access. The Project header displays a lock icon.
-- Invite the other team member with Write access and the instructor with at least Read access.
-- Set the child-story Points custom field values: #19 = 3, #20 = 3, #21 = 2, #22 = 2, #23 = 3.
-- Configure the required Status values: Backlog, Ready, In Progress, Review, Acceptance and Done.
-- Configure Item added → Backlog and Item closed → Done.
-- Disable the Pull request merged → Done workflow.
-- Add US-11 (#15), US-10 (#14) and US-01 (#5) to Sprint 1 and set the Sprint Goal to: **Establish secure access and the first claim-intake capability.**
-- Link task issues #26–#29 as actual sub-issues under US-01 (#5) using the GitHub Sub-issues control.
-- Ensure branch protection on `main` requires one approval. If this is unavailable, retain the PR-only rule and mandatory approval in the DoD.
-- Use the repository PR template at `.github/pull_request_template.md`.
-- Complete at least one issue → branch → Pull Request → review → approval workflow.
-- Create Git tag `d2` only after the deliverable has been reviewed and accepted.
+- Points for #19–#23 are 3, 3, 2, 2 and 3 respectively.
+- Sprint 1 includes US-11 (#15), US-10 (#14) and US-01 (#5). Its goal is defined in §7.
+- Status values are Backlog, Ready, In Progress, Review, Acceptance and Done.
+- Adding an item sets Backlog. Closing an item sets Done. Merging a PR does not mark the issue Done.
 
-**Repository visibility:** GitHub reports the repository as **Public**, while the P2 instructions require a **Private** repository. Change the repository visibility to Private before submission. The Project's lock icon indicates a private project view, but collaborator access should still be verified.
+The [PR template](../../.github/pull_request_template.md) and §9 require peer approval even when branch protection is unavailable. The Product Owner closes issues after acceptance.
 
-### Capacity assumption to validate
-
-The 12-SP Sprint 1 capacity is an initial forecast based on the current P1 WBS resource table and the explicit focus-factor / point-calibration assumptions in §7.1. It must be checked against the finalized P1 Gantt and reviewed by both team members before the Sprint 1 iteration is treated as committed.
-
-
-## 11. Remaining P2 checklist
+## 11. P2 checklist
 
 - [x] Record all 14 original specification stories with FR/BR references, baseline points and release.
 - [x] Create 14 GitHub Issues with Given/When/Then acceptance criteria.
@@ -323,27 +310,14 @@ The 12-SP Sprint 1 capacity is an initial forecast based on the current P1 WBS r
 - [x] Define at least two Given/When/Then acceptance criteria for each Sprint 1 story.
 - [x] Create task issues #26–#29 for US-01.
 - [x] Add the GitHub Project URL to the repository README and this document.
-- [x] Write proposed DoR and DoD, linked to the applicable R1 NFRs.
+- [x] Document the DoR and DoD, linked to the applicable R1 NFRs.
 - [x] Add the PR template requiring `Refs #N` and peer approval.
 - [x] Create Points, Release and two-week Sprint fields; Sprint 1–4 are present.
-- [ ] Change repository visibility from Public to Private.
-- [ ] Verify Project privacy, repository linkage and collaborator access.
-- [ ] Verify the required Status values and configure both required workflows; disable Pull request merged → Done.
-- [ ] Set the Project Points values for US-07.1–US-07.5 (#19–#23).
-- [ ] Add US-11 (#15), US-10 (#14) and US-01 (#5) to Sprint 1 in the Project.
-- [ ] Link task issues #26–#29 as actual sub-issues under US-01 (#5).
-- [ ] Review and confirm the estimates, backlog order, capacity assumptions, sprint map and Sprint 1 selection with the second team member.
-- [ ] Validate the capacity forecast against the finalized P1 Gantt/resource-load baseline.
-- [ ] Obtain team approval of the proposed DoR and DoD.
-- [ ] Configure one-approval branch protection on `main`, or document the PR-only fallback in the DoD.
-- [ ] Complete at least one issue → branch → PR → review → approval example.
-- [ ] Create Git tag `d2` after final team review.
-
-**Current boundary:** The documentation baseline, estimates, prioritization rationale, Sprint 1 forecast and R1 sprint map are prepared. The Project's custom-field values, Sprint 1 assignment and task parent links still need to be set in the UI. Team confirmation, final P1 capacity validation, repository privacy, access/workflow verification, peer review and the final `d2` tag remain outstanding.
-
-## 12. References
-
-- Official requirements: `6_flight_claims_requirements.pdf`, especially Sections 2–10.
-- Assignment instructions: `README.pdf`, P2 acceptance criteria.
-- P1 traceability: `docs/d1-plan/requirements-coverage.md`.
-- P1 WBS: `docs/d1-plan/wbs.md`.
+- [x] Record Points, assign Sprint 1 stories and link #26–#29 under #5.
+- [x] Check Status values and workflow rules.
+- [x] Review estimates, priority, sprint selection and capacity against P1 with the second team member.
+- [x] Agree on the DoR and DoD and document the PR-only approval rule.
+- [ ] Confirm the Sprint 1 goal shown in GitHub matches §7.
+- [ ] Complete the review and approval of [PR #25](https://github.com/SaraMiljkovic/flight-claims-management-system/pull/25) for [issue #24](https://github.com/SaraMiljkovic/flight-claims-management-system/issues/24).
+- [ ] Before submission, make the repository private, verify Project privacy and linkage, and confirm team Write access and instructor Read access.
+- [ ] Tag the accepted P2 merge commit as `d2`.
