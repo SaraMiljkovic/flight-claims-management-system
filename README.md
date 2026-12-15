@@ -16,7 +16,15 @@ The coursework focuses on system analysis, project planning, software architectu
 | Sara Miljkovic | Product Owner |
 | Theofania | Scrum Master |
 
-Team Number: To be added
+Team Number: 88
+
+## Project Management
+
+- **GitHub Project:** [Flight Claims Management System — Product Backlog & Sprint Planning](https://github.com/users/SaraMiljkovic/projects/4/views/1)
+- **Project workflow:** Issues are implemented through branches and Pull Requests; each PR must reference its issue with `Refs #N` and receive at least one approval from another team member.
+- **Issue closure:** Only the team's Product Owner closes an issue after acceptance.
+
+**Visibility check:** The repository is currently reported as Public. The P2 instructions require a Private repository and a Private GitHub Project. Change the repository visibility to Private in GitHub Settings before submission, and verify project visibility and collaborator access.
 
 ## Project Scope
 
