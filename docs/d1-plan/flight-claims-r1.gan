@@ -270,15 +270,16 @@
                 <task id="79" uid="ed6162d4e0fe4bc7946efb6dd14afb2b" name="5.2.3 Verify automated test coverage and container startup" meeting="false" start="2027-01-29" duration="1" complete="0" expand="true">
                     <depend id="9" type="2" difference="0" hardness="Strong"/>
                     <depend id="82" type="2" difference="0" hardness="Strong"/>
-                    <depend id="83" type="2" difference="0" hardness="Strong"/>
                 </task>
             </task>
         </task>
         <task id="80" uid="979038c46f1147789d5741229bbdf98c" name="6. Deployment and Handover" meeting="false" start="2027-01-27" duration="5" complete="0" expand="true">
-            <task id="81" uid="6f8ae7437ee547c4826041c971f8b21d" name="6.1 Release Deployment" meeting="false" start="2027-02-01" duration="1" complete="0" expand="true">
-                <task id="82" uid="159d0cc3b8194f9c80c4b6bf87eeab15" name="6.1.1 Prepare release configuration and deployment docs" meeting="false" start="2027-02-01" duration="1" complete="0" expand="true"/>
-                <task id="83" uid="4b76ab841ad5425180bee3dc7a68d8e8" name="6.1.2 Perform R1 deployment and smoke verification" meeting="false" start="2027-02-01" duration="1" complete="0" expand="true">
-                    <depend id="87" type="2" difference="0" hardness="Strong"/>
+            <task id="81" uid="6f8ae7437ee547c4826041c971f8b21d" name="6.1 Release Deployment" meeting="false" start="2027-02-01" duration="2" complete="0" expand="true">
+                <task id="82" uid="159d0cc3b8194f9c80c4b6bf87eeab15" name="6.1.1 Prepare release configuration and deployment docs" meeting="false" start="2027-02-01" duration="1" complete="0" expand="true">
+                    <depend id="83" type="2" difference="0" hardness="Strong"/>
+                </task>
+                <task id="83" uid="4b76ab841ad5425180bee3dc7a68d8e8" name="6.1.2 Perform R1 deployment and smoke verification" meeting="false" start="2027-02-02" duration="1" complete="0" expand="true">
+                    <depend id="88" type="2" difference="0" hardness="Strong"/>
                 </task>
             </task>
             <task id="84" uid="25e13aa098124a7291ce1855131338fe" name="6.2 Documentation and Acceptance" meeting="false" start="2027-01-27" duration="5" complete="0" expand="true">
@@ -449,9 +450,9 @@
             <previous-task id="78" start="2027-01-28" duration="1" meeting="false" super="false"/>
             <previous-task id="79" start="2027-01-29" duration="1" meeting="false" super="false"/>
             <previous-task id="80" start="2027-01-27" duration="5" meeting="false" super="true"/>
-            <previous-task id="81" start="2027-02-01" duration="1" meeting="false" super="true"/>
+            <previous-task id="81" start="2027-02-01" duration="2" meeting="false" super="true"/>
             <previous-task id="82" start="2027-02-01" duration="1" meeting="false" super="false"/>
-            <previous-task id="83" start="2027-02-01" duration="1" meeting="false" super="false"/>
+            <previous-task id="83" start="2027-02-02" duration="1" meeting="false" super="false"/>
             <previous-task id="84" start="2027-01-27" duration="5" meeting="false" super="true"/>
             <previous-task id="85" start="2027-01-27" duration="1" meeting="false" super="false"/>
             <previous-task id="86" start="2027-01-28" duration="1" meeting="false" super="false"/>

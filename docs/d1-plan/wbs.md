@@ -232,24 +232,26 @@ These are hypothetical project resources, not the student team members.
 
 **Functional Coverage:** 18/18 Must FRs mapped to planned tasks.
 
-### 4.2 Non-Functional Requirements Mapping (R1 Mandatory NFRs)
+### 4.2 Non-Functional Requirements Mapping (R1 Verification Scope)
 
-| Requirement | Description | WBS Tasks |
-|---|---|---|
-| NFR-06 | Non-blocking email delivery & 24h retry policy | 2.2.4, 4.5.3, 5.1.4 |
-| NFR-07 | Secure password hashing & session protection | 2.1.3, 4.1.1, 5.1.1, 5.2.1 |
-| NFR-08 | HTTPS transport security & secret management | 3.2.3, 5.2.1 |
-| NFR-09 | Claim isolation, IBAN masking & audit redaction | 2.1.3, 4.1.3, 4.6.1, 4.7.2, 5.1.1, 5.2.1 |
-| NFR-10 | Immutable audit trail & RBAC enforcement | 4.1.2, 4.7.1, 4.7.2, 5.1.1, 5.2.1 |
-| NFR-11 | Passenger claim submission usability (≤ 3 steps) | 2.2.3, 4.2.4, 5.2.2 |
-| NFR-12 | WCAG 2.1 Level AA accessibility compliance | 2.2.3, 4.1.5, 4.2.4, 4.3.5, 5.2.2 |
-| NFR-13 | Bilingual interface support (Greek & English) | 2.2.3, 4.1.5, 4.2.4, 4.3.5, 5.2.2 |
-| NFR-14 | Modern desktop & mobile browser compatibility | 2.2.3, 4.2.4, 4.3.5, 5.2.2 |
-| NFR-15 | Automated test coverage ≥ 80% | 3.2.1, 5.1.1–5.1.4, 5.2.3 |
-| NFR-16 | Reproducible container startup & deployment | 3.1.3, 6.1.1, 5.2.3, 6.1.2 |
-| NFR-18 | EU-hosted production infrastructure & GDPR compliance | 3.2.2, 5.2.1, 6.1.2 |
+Per Section 8 of the official specification, R1 verifies `NFR-06`–`NFR-16` and `NFR-18`, while `NFR-01`–`NFR-05` and `NFR-17` apply to final delivery:
 
-*(Note: NFR-01–NFR-05 performance/scaling targets and NFR-17 external integration resilience apply to later releases beyond R1 scope.)*
+| Requirement | Description (Specification §8) | Implementation / Setup Tasks | Verification Tasks |
+|---|---|---|---|
+| NFR-06 | Non-blocking email delivery & retry handling up to 24h | 2.2.4, 4.5.3 | 5.1.4 |
+| NFR-07 | HTTPS transport (`TLS 1.2+`) & secure password hashing (`bcrypt`/`argon2`) | 2.1.3, 3.2.3, 4.1.1 | 5.1.1, 5.2.1 |
+| NFR-08 | No high-severity OWASP Top 10 vulnerabilities | 2.1.3, 3.2.3, 4.1.1–4.1.3, 4.2.1 | 5.2.1 |
+| NFR-09 | Access isolation & protection of passenger requests and IBAN data | 2.1.3, 4.1.3, 4.6.1, 4.7.2 | 5.1.1, 5.2.1 |
+| NFR-10 | GDPR compliance, EU data storage & access audit logs | 3.2.2, 4.7.1, 4.7.2 | 5.1.1, 5.2.1 |
+| NFR-11 | Staff usability after 2 hours of training (≤ 2 errors/hour) | 2.2.3, 4.3.5, 4.4.4, 4.6.3, 6.2.1, 6.2.2 | 5.2.2 |
+| NFR-12 | Passenger claim submission in no more than 3 steps | 2.2.3, 4.2.4 | 5.2.2 |
+| NFR-13 | WCAG 2.1 Level AA accessibility compliance | 2.2.3, 4.1.5, 4.2.4, 4.3.5 | 5.2.2 |
+| NFR-14 | Browser compatibility (latest Chrome, Firefox, Edge, Safari) & ≥ 360px width | 2.2.3, 4.2.4, 4.3.5 | 5.2.2 |
+| NFR-15 | At least 80% automated test coverage | 3.2.1, 5.1.1–5.1.4 | 5.2.3 |
+| NFR-16 | Containerization & one-command local startup | 3.1.3, 6.1.1 | 5.2.3, 6.1.2 |
+| NFR-18 | Automated CI pipeline (build, tests & security checks) | 3.2.1 | 5.2.3, 6.1.2 |
+
+*(Note: `NFR-01`–`NFR-05` performance/scaling targets and `NFR-17` observability with correlation IDs and monitoring metrics belong to the final delivery verification scope.)*
 
 This confirms mapping coverage across all R1 functional and non-functional requirements, not completed implementation or testing.
 
@@ -300,5 +302,5 @@ All P1 planning activities for Release 1 have been finalized and synchronized ac
 
 - **Task Granularity & Ownership:** All 52 WBS leaf tasks are defined with single accountable resources (`PM`, `A`, `B`, `C`, `D`) and concrete deliverables.
 - **Duration & PERT Estimation:** Leaf-task durations are estimated and documented in `README.md`, including three-point PERT estimation for high-uncertainty tasks (`4.3.2`, `4.4.2`, `4.4.3`, `4.5.3`, `4.8.2`).
-- **Schedule, Dependencies & Critical Path:** All tasks, predecessors, milestones (`M1`–`M4`), and the critical path are modeled in `flight-claims-r1.gan` and exported to `flight-claims-r1-gantt.pdf` (`2026-12-09` to `2027-02-03`).
-- **Baseline & Risk Management:** The approved schedule is saved as `R1 Baseline` in GanttProject, and the R1 risk register and specification modification decisions are finalized in `README.md`.
+- **Schedule, Dependencies & Critical Path:** All tasks, predecessors, milestones (`M1`–`M4`), and the critical path are modeled in `flight-claims-r1.gan` and exported to `flight-claims-r1-gantt.pdf` (`2026-12-09` to `2027-02-03`), with zero resource overlaps.
+- **Baseline & Risk Management:** The approved schedule is saved as `R1 Baseline` in GanttProject, and the R1 risk register and specification modification decisions are finalized in `README.md` and `specification-review.md`.

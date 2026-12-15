@@ -1,12 +1,11 @@
-
 # Specification Review — P1
 
 ## Flight Claims Management System
 
-**Source:** 6_flight_claims_requirements.pdf  
+**Source:** `6_flight_claims_requirements.pdf` (Version 1.3)  
 **Reference:** Assignment README.pdf, "Getting Started"  
 **Scope:** Release 1 (R1)  
-**Status:** Finalized
+**Status:** Ready for Final Team Approval (PR #4)
 
 ---
 
@@ -20,13 +19,12 @@
 - Project sponsor: Customer Service Director.
 - Product Owner: Senior claims reviewer.
 - Reference development team: Project Manager and developers A–D.
-- R1 scope: Must requirements and applicable R1 NFRs.
-- R2 and R3 require separate approval.
+- R1 scope: 18 `Must` functional requirements and R1 non-functional requirements (`NFR-06`–`NFR-16`, `NFR-18`).
+- Final delivery (`NFR-01`–`NFR-05`, `NFR-17`), R2, and R3 require separate releases.
 
 **Finding:** The specification provides the main planning constraints.
 
-**Decision:** Use the reference five-person project team
-at 100% availability unless the team documents a justified adjustment.
+**Decision:** Use the reference five-person project team at 100% availability with zero overlapping task assignments.
 
 ## 2. Consistency Between Sections
 
@@ -39,13 +37,9 @@ at 100% availability unless the team documents a justified adjustment.
 - FR-24 and BR-06 both require independent second approval above EUR 400.
 - FR-17 and FR-28 belong to R2.
 - FR-50 belongs to R3.
+- Section 8 separates R1 verification (`NFR-06`–`NFR-16`, `NFR-18`) from final delivery verification (`NFR-01`–`NFR-05`, `NFR-17`).
 
-### Points requiring verification
-
-- The README refers to a newer specification baseline than the uploaded PDF.
-- The initial backlog does not explicitly provide a dedicated story for every requirement, although several requirements may be covered by a shared story.
-
-**Decision:** Use the supplied official specification as the working baseline until a newer version is confirmed.
+**Decision:** Use `6_flight_claims_requirements.pdf` (Version 1.3) as the official baseline without modification.
 
 ## 3. Must Requirement Coverage
 
@@ -53,7 +47,7 @@ at 100% availability unless the team documents a justified adjustment.
 
 ### Confirmed
 
-The specification defines 18 Must functional requirements:
+The specification defines 18 `Must` functional requirements:
 
 - Access: FR-01 to FR-04.
 - Submission: FR-10 to FR-13.
@@ -61,42 +55,31 @@ The specification defines 18 Must functional requirements:
 - Notifications: FR-31 to FR-33.
 - History: FR-60 and FR-61.
 
-Initial user-story mappings are recorded in
-`requirements-analysis.md`.
-
-### Pending
-
-- Assign at least one WBS task to each Must requirement.
-- Verify complete coverage of FR-60 and FR-61.
-- Verify coverage of automatic transitions and payment recording.
-
-**Decision:** Create a requirements-to-WBS coverage matrix before finalizing P1.
+All 18 `Must` FRs (including FR-60/FR-61 audit history, automatic lifecycle transitions, and payment recording) are mapped to WBS leaf tasks in `wbs.md` and verified in `requirements-coverage.md`.
 
 ## 4. Missing or Implicit Work
 
 **Question:** Does the plan need to include work that is not represented by an individual FR?
 
-The following activities must be considered during WBS preparation:
+The following activities are explicitly included in the WBS and Gantt schedule:
 
-| Activity | Supporting Source |
-|----------|-------------------|
-| Staff training | Specification Section 3 |
-| Production deployment | Specification Section 3 |
-| Periodic automatic claim transitions | Specification Section 5.2 |
-| Email retry mechanism | FR-33, NFR-06 |
-| Audit/history implementation | FR-60, FR-61 |
-| Security and authorization verification | NFR-07 to NFR-10 |
-| Documentation and delivery | Assignment README |
+| Activity | Supporting Source | WBS Task(s) |
+|----------|-------------------|-------------|
+| Staff training | Specification Section 3, NFR-11 | `6.2.2` |
+| Production deployment | Specification Section 3 | `3.2.2`, `6.1.1`, `6.1.2` |
+| Periodic automatic claim transitions | Specification Section 5.2 | `4.8.1`, `4.8.2` |
+| Email retry mechanism | FR-33, NFR-06 | `4.5.3` |
+| Audit/history implementation | FR-60, FR-61, NFR-10 | `4.7.1`–`4.7.3` |
+| Security and authorization verification | NFR-07 to NFR-10 | `5.1.1`, `5.2.1` |
+| Documentation and delivery | Assignment README | `6.1.1`, `6.2.1`, `6.2.3` |
 
-**Finding:** These activities are required or implied by the specification and must not be omitted from the plan.
-
-**Decision:** Include them in the relevant WBS work packages.
+**Finding:** All implicit operational, security, and lifecycle activities are accounted for in the WBS and schedule.
 
 ## 5. Cross-Reference Verification
 
 **Question:** Do referenced sections, requirements and business rules exist?
 
-### References checked
+### Confirmed
 
 - FR-02 refers to the role-permissions matrix in Section 2.
 - FR-13 refers to the appeal process in Section 5.2.
@@ -104,10 +87,9 @@ The following activities must be considered during WBS preparation:
 - FR-33 refers to NFR-06.
 - FR-22 refers to the claim lifecycle in Section 5.
 - FR-60 and FR-61 define claim-history requirements.
+- Section 8 defines R1 vs. final delivery NFR verification gates.
 
-**Finding:** The references listed above have identifiable targets.
-
-**Pending:** Complete cross-reference review of all requirements.
+**Finding:** All cross-references across Sections 2–10 have been verified and are consistent.
 
 ## 6. Units and Boundary Conditions
 
@@ -117,7 +99,7 @@ The following activities must be considered during WBS preparation:
 
 | Constraint | Specified Value |
 |------------|-----------------|
-| R1 duration | 40 working days |
+| R1 duration | 40 working days (`2026-12-09` to `2027-02-02`, `M4` on `2027-02-03`) |
 | Four-eyes threshold | Approval amount > EUR 400 |
 | Direct approval | Amount <= EUR 400 |
 | Standard approval ceiling | EUR 600 |
@@ -127,36 +109,36 @@ The following activities must be considered during WBS preparation:
 | Automatic transition job | At least once per hour |
 | Email retry window | Up to 24 hours |
 | PNR length | 6 characters |
+| Staff usability target | ≤ 2 errors/hour after 2 hours of training (`NFR-11`) |
+| Passenger submission flow | ≤ 3 steps (`NFR-12`) |
+| Responsive viewport minimum | ≥ 360px screen width (`NFR-14`) |
+| Automated test coverage | ≥ 80% (`NFR-15`) |
 
-The specification distinguishes calendar days from working time in the relevant sections.
-
-**Finding:** The principal R1 thresholds are explicitly defined.
-
-**Pending:** Verify remaining limits, including input validation and security-related constraints.
+**Finding:** All R1 thresholds, units, validation rules, and security constraints are explicitly defined and reflected in WBS tasks `4.1.1`–`4.8.2` and verification tasks `5.1.1`–`5.2.3`.
 
 ---
 
 ## 7. Findings and Decisions Register
 
-| ID | Observation | Classification | Action |
-|----|-------------|----------------|--------|
-| REV-01 | Official specification baseline confirmed as `6_flight_claims_requirements.pdf` (Version 1.3) | Version verification | Completed — Version 1.3 confirmed across all D1 documents |
-| REV-02 | Complete WBS coverage established for all 18 Must FRs and R1 NFRs (`NFR-06`–`NFR-16`, `NFR-18`) | Planning task | Completed — Coverage matrices recorded in `README.md`, `wbs.md`, and `requirements-coverage.md` |
+| ID | Observation | Classification | Status / Action |
+|----|-------------|----------------|-----------------|
+| REV-01 | Official specification baseline confirmed as `6_flight_claims_requirements.pdf` (Version 1.3) | Version verification | Completed — Version 1.3 referenced across all D1 documents |
+| REV-02 | Complete WBS and verification coverage established for all 18 Must FRs and R1 NFRs (`NFR-06`–`NFR-16`, `NFR-18`) | Planning task | Completed — Matrices recorded in `README.md`, `wbs.md`, and `requirements-coverage.md` |
 | REV-03 | FR-60/FR-61 coverage verified against backlog and WBS (`4.7.1`–`4.7.3`) | Traceability review | Completed |
 | REV-04 | BR-06 requires two different approvers above EUR 400 | Critical design constraint | Dedicated PERT tasks (`4.4.1`–`4.4.4`) and risk entry (`R-01`) |
 | REV-05 | Automatic hourly jobs and EU deployment included in planning (`4.8.1`–`4.8.2`, `3.2.2`, `6.1.1`–`6.1.2`) | WBS completeness | Completed |
 
 ## 8. Specification Modification Decision
 
-**Status:** Approved by both team members.
+**Proposed Decision:** **Do not modify** the official requirements specification (`6_flight_claims_requirements.pdf`, Version 1.3). All R1 functional requirements, business rules, thresholds, and non-functional requirements are clear and consistent.
 
-**Final Decision:** **Do not modify** the official requirements specification (`6_flight_claims_requirements.pdf`, Version 1.3). All R1 functional requirements, business rules, thresholds, and non-functional requirements are clear and consistent.
+**Review Status:** Submitted in PR #4 for final peer review and merge approval.
 
-## 9. Completion Status
+## 9. Planning Readiness Summary
 
-All P1 planning steps have been completed:
+All P1 planning deliverables are prepared and synchronized for final PR #4 review:
 1. Official specification Version 1.3 verified and confirmed.
-2. Six-point review completed and recorded with final "do not modify" decision.
-3. Three-level WBS finalized in `wbs.md`.
-4. All 18 Must FRs and R1 NFRs (`NFR-06`–`NFR-16`, `NFR-18`) mapped to WBS and verification tasks.
-5. Durations, PERT estimates, dependencies, milestones (`M1`–`M4`), critical path, and baseline (`R1 Baseline`) finalized in `flight-claims-r1.gan` and `flight-claims-r1-gantt.pdf` (40 working days, `2026-12-09` to `2027-02-02`).
+2. Six-point review completed with the recommendation not to modify the specification.
+3. Three-level WBS finalized in `wbs.md` (52 leaf tasks, single resource ownership).
+4. All 18 Must FRs and R1 NFRs (`NFR-06`–`NFR-16`, `NFR-18`) mapped to WBS and verification tasks (`NFR-01`–`NFR-05` and `NFR-17` scoped to final delivery).
+5. Durations, PERT estimates, dependencies, milestones (`M1`–`M4`), critical path, and baseline (`R1 Baseline`) modeled in `flight-claims-r1.gan` and `flight-claims-r1-gantt.pdf` (`2026-12-09` to `2027-02-02`, with `M4` on `2027-02-03` and zero resource overlaps).
