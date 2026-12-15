@@ -1,0 +1,34 @@
+@startuml c4-context
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+
+title System Context (C4) - Flight Claims Management System (R1 Baseline)
+
+Person(passenger, "Passenger", "Submits claims, tracks status, exchanges messages, updates IBAN, and files appeals (FR-01, FR-10, FR-13, FR-23).")
+Person(handler, "Claims Handler", "Takes claims from team queue, requests info, evaluates <= 400 EUR or rejects (FR-20..FR-24).")
+Person(senior, "Senior Assessor", "Confirms/returns > 400 EUR proposals (BR-06), reviews appeals (FR-13, FR-24).")
+Person(finance, "Finance Officer", "Views approved claims with IBAN and records bank payment (FR-03, FR-22, FR-61).")
+Person(director, "Customer Service Director", "Views claim history [R1]; dashboards & CSV export [R3] (FR-50, FR-51, FR-61).")
+Person(admin, "System Administrator", "Manages staff accounts, roles & teams [R1]; SLA policies [R2] (FR-02, FR-04, FR-43).")
+
+System(fcms, "Flight Claims Management System", "Web portal and backend platform managing the 7-state claim lifecycle, four-eyes approvals, and immutable audit trail.")
+
+System_Ext(smtp, "Corporate SMTP Server [IF-01]", "Existing corporate mail server for notifications (C-02, FR-31..FR-33, NFR-06).")
+System_Ext(ext_api, "External Airline Systems [IF-02] [R2]", "API key clients submitting/reading claims without IBAN (FR-16).")
+System_Ext(idp, "Corporate Identity Provider [IF-03] [R3]", "OpenID Connect SSO for internal staff (FR-05).")
+System_Ext(storage, "Object / File Storage [IF-04] [R2]", "External storage for passenger supporting attachments (FR-14).")
+System_Ext(flights, "Flight Data System [IF-05] [R2]", "Read-only flight schedules, distance, EU flag & disruption cause (FR-17).")
+
+Rel(passenger, fcms, "Submits & tracks claims, messages, appeals", "HTTPS (TLS 1.2+)")
+Rel(handler, fcms, "Processes team queue & evaluates claims", "HTTPS (TLS 1.2+)")
+Rel(senior, fcms, "Second approval (BR-06) & appeal review", "HTTPS (TLS 1.2+)")
+Rel(finance, fcms, "Views approved claims & IBAN, records payment", "HTTPS (TLS 1.2+)")
+Rel(director, fcms, "Views history [R1]; KPIs & reports [R3]", "HTTPS (TLS 1.2+)")
+Rel(admin, fcms, "Manages users, roles & teams [R1]; SLAs [R2]", "HTTPS (TLS 1.2+)")
+
+Rel(fcms, smtp, "Sends asynchronous email notifications", "SMTP / STARTTLS")
+Rel(ext_api, fcms, "Submits & queries own claims (no IBAN) [R2]", "REST / JSON (HTTPS)")
+Rel(fcms, idp, "Authenticates internal staff via SSO [R3]", "OIDC / HTTPS")
+Rel(fcms, storage, "Stores & retrieves attachments [R2]", "HTTPS / S3 API")
+Rel(fcms, flights, "Fetches flight & disruption metadata [R2]", "REST / JSON (HTTPS)")
+@enduml

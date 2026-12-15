@@ -1,0 +1,57 @@
+@startuml uml-component
+skinparam componentStyle uml2
+skinparam shadowing false
+
+title UML Component Diagram (Black-Box Interfaces) - Flight Claims Management System
+
+component "Web Application\n(Passenger & Staff UI)" as WebApp
+component "Claim Management Service\n(Central Service)" as ClaimSvc
+component "Background Worker\n(Outbox & Scheduler)" as Worker
+component "PostgreSQL Database\n(C-03)" as DB
+component "Corporate SMTP Server\n(IF-01, C-02)" as SMTP
+component "External Airline Systems\n(IF-02) [R2]" as ExtSys
+component "Flight Data System\n(IF-05) [R2]" as FlightSys
+component "Object Storage\n(IF-04) [R2]" as BlobStore
+
+interface "IAuthAdmin\n(FR-01..FR-04)" as IAuth
+interface "IClaimPortal\n(FR-10..FR-13, FR-23)" as IPortal
+interface "IClaimWorkflow\n(FR-20..FR-24, BR-06)" as IWorkflow
+interface "IPaymentAudit\n(FR-03, FR-22, FR-60..61)" as IPay
+interface "IScheduler\n(§5.2 30d timeouts)" as ISched
+interface "IExternalClaims\n(IF-02, FR-16) [R2]" as IExt
+
+interface "IDatabase\n(SQL / TLS)" as IDB
+interface "IOutbox\n(NFR-06, ADR-0002)" as IOutbox
+interface "IMailRelay\n(IF-01, FR-31..33)" as IMail
+interface "IFlightInfo\n(IF-05, FR-17) [R2]" as IFlight
+interface "IBlobStorage\n(IF-04, FR-14) [R2]" as IBlob
+
+ClaimSvc -up- IAuth
+ClaimSvc -up- IPortal
+ClaimSvc -up- IWorkflow
+ClaimSvc -up- IPay
+ClaimSvc -left- ISched
+ClaimSvc -right- IExt
+
+DB -up- IDB
+DB -up- IOutbox
+SMTP -up- IMail
+FlightSys -up- IFlight
+BlobStore -up- IBlob
+
+WebApp ..( IAuth
+WebApp ..( IPortal
+WebApp ..( IWorkflow
+WebApp ..( IPay
+
+Worker ..( ISched
+Worker ..( IOutbox
+Worker ..( IMail
+
+ExtSys ..( IExt
+
+ClaimSvc ..( IDB
+ClaimSvc ..( IOutbox
+ClaimSvc ..( IFlight
+ClaimSvc ..( IBlob
+@enduml

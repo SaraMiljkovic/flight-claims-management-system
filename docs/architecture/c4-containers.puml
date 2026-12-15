@@ -1,0 +1,36 @@
+@startuml c4-containers
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+
+title Containers (C4) - Flight Claims Management System (R1 Baseline)
+
+Person(passenger, "Passenger", "Portal user (§2).")
+Person(staff, "Internal Staff", "Claims Handler, Senior Assessor, Finance Officer, Director, Admin (§2).")
+
+System_Boundary(fcms, "Flight Claims Management System [ADR-0001, NFR-16]") {
+    Container(web_app, "Web Application", "Container: TypeScript / SPA + SSR", "Bilingual (EL/EN, C-04) accessible web UI (WCAG 2.1 AA, NFR-13, NFR-14) for passengers and staff.")
+    Container(api_service, "Claim Management Service", "Container: Modular Monolith REST API", "Enforces 7-state lifecycle (§5.2), RBAC & IBAN isolation (ADR-0003, NFR-09), four-eyes rule (BR-06), and audit logging (FR-60).")
+    Container(worker, "Background Worker", "Container: Scheduled & Outbox Worker", "Polls transactional outbox for 24h SMTP retries (ADR-0002, NFR-06) and runs hourly 30-day auto-transitions (§5.2).")
+    ContainerDb(db, "Relational Database", "Container: PostgreSQL (C-03)", "Stores users, teams, claims, encrypted IBANs, approval proposals, payments, immutable ClaimEvents, and outbox rows (ADR-0001..0003).")
+}
+
+System_Ext(smtp, "Corporate SMTP Server [IF-01]", "Existing corporate SMTP server (C-02).")
+System_Ext(ext_systems, "External Airline Systems [IF-02] [R2]", "Authenticated via per-system API key (FR-16).")
+System_Ext(idp, "Corporate Identity Provider [IF-03] [R3]", "OpenID Connect SSO for staff (FR-05).")
+System_Ext(obj_storage, "Object / File Storage [IF-04] [R2]", "External attachment store (FR-14).")
+System_Ext(flight_data, "Flight Data System [IF-05] [R2]", "Read-only flight metadata REST API (FR-17).")
+
+Rel(passenger, web_app, "Submits & tracks claims, messages, appeals", "HTTPS (TLS 1.2+)")
+Rel(staff, web_app, "Handles queues, approvals, payments, admin", "HTTPS (TLS 1.2+)")
+
+Rel(web_app, api_service, "Invokes role-scoped API operations", "REST / JSON over HTTPS")
+Rel(ext_systems, api_service, "Submits & queries claims via API key [R2]", "REST / JSON over HTTPS")
+
+Rel(api_service, db, "Reads/writes domain entities, audit & outbox rows", "SQL / TLS")
+Rel(worker, db, "Polls pending outbox & overdue claims", "SQL / TLS")
+
+Rel(worker, smtp, "Dispatches queued notification emails", "SMTP / STARTTLS")
+Rel(api_service, idp, "Validates staff OIDC tokens [R3]", "OIDC / HTTPS")
+Rel(api_service, obj_storage, "Uploads/downloads attachments [R2]", "HTTPS / S3 API")
+Rel(api_service, flight_data, "Queries flight & disruption data [R2]", "REST / JSON over HTTPS")
+@enduml
