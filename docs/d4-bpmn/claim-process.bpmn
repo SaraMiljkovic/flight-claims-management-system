@@ -1,0 +1,1363 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_P4" targetNamespace="urn:flight-claims:p4">
+  <bpmn:message id="WithdrawalMessage" name="Passenger withdrawal request"/>
+  <bpmn:process id="Claims" name="Flight claims — R1 and R2" isExecutable="false">
+    <bpmn:documentation>Design-only BPMN (isExecutable=false). Gateways represent authorized user actions/current state, not runtime scripts. State transitions and event-subprocess updates are atomic and revalidated against latest state; invalid actions remain in the current state. Email is queued asynchronously with retries (FR-31/32/33). Audit FR-60/61; no IBAN value in logs.</bpmn:documentation>
+    <bpmn:laneSet id="Lanes">
+      <bpmn:lane id="Lane0" name="Passenger">
+        <bpmn:flowNodeRef>start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>submit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>reply</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>infoTimeout</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>appeal</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>appealTimeout</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane1" name="Claims Handler">
+        <bpmn:flowNodeRef>take</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>handlerReview</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane2" name="Senior Reviewer">
+        <bpmn:flowNodeRef>assign</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>seniorReview</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>confirm</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>preType</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane3" name="Finance">
+        <bpmn:flowNodeRef>pay</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane4" name="System">
+        <bpmn:flowNodeRef>register</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>assignChoice</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>owner</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>decision</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ask</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>resume</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>amount</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>threshold</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>propose</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>confirmChoice</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>return</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>approve</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>close</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>end</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>reject</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>eligible</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>appealAssign</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>autoClose</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>typeChange</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>message</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>monitor</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>preRoute</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>recordOwner</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>hourlyInfo</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>hourlyClose</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>withdraw</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="start" name="">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="submit" name="Submit claim [FR-10]">
+      <bpmn:documentation>FR-10, FR-11: passenger submits required claim data; validate fields before creating the claim.</bpmn:documentation><bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="register" name="Validate, set SUBMITTED; route &amp; notify [FR-10/11/12/31]">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="assignChoice" name="Queue action?">
+      <bpmn:documentation>Wait for an authorized queue action; no automatic choice. A senior may correct type with mandatory reason before assignment, preserving SUBMITTED and rerouting to the destination team. Assignment by senior is R2. BR-04 same-team assignment. Withdrawal request does not close claim; take/assign first.</bpmn:documentation>
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:incoming>F_preBack</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+      <bpmn:outgoing>F_preType</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="take" name="Take unassigned own-team claim [FR-20/21]">
+      <bpmn:documentation>FR-20, FR-21, BR-03, BR-04: handler takes an unassigned claim from their own team; atomically enforce single ownership.</bpmn:documentation><bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="assign" name="Assign own-team claim [FR-26, R2]">
+      <bpmn:documentation>FR-26 (R2), BR-03, BR-04: senior assigns an unassigned claim to an eligible member of the same team.</bpmn:documentation><bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="owner" name="Owner role?">
+      <bpmn:incoming>Flow_16</bpmn:incoming>
+      <bpmn:incoming>Flow_18</bpmn:incoming>
+      <bpmn:incoming>Flow_26</bpmn:incoming>
+      <bpmn:incoming>Flow_36</bpmn:incoming>
+      <bpmn:incoming>Flow_39</bpmn:incoming>
+      <bpmn:incoming>Flow_41</bpmn:incoming>
+      <bpmn:incoming>F_owner</bpmn:incoming>
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+      <bpmn:outgoing>Flow_9</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="handlerReview" name="Evaluate / message / decide [FR-22/23/24]">
+      <bpmn:documentation>FR-22, FR-23, FR-24, BR-05, BR-06: current handler reviews the claim, selects an authorized action and supplies mandatory message/reason or amount; R2 FR-28/BR-07 amount suggestion is advisory.</bpmn:documentation><bpmn:incoming>Flow_8</bpmn:incoming>
+      <bpmn:outgoing>Flow_10</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="seniorReview" name="Review as assigned owner [FR-22/23/24]">
+      <bpmn:documentation>FR-22, FR-23, FR-24, BR-05, BR-06: senior acts as current assigned owner; all normal decision guards apply, including independent second approval of their own proposal.</bpmn:documentation><bpmn:incoming>Flow_9</bpmn:incoming>
+      <bpmn:outgoing>Flow_11</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="decision" name="Owner action?">
+      <bpmn:documentation>Only current owner can transition. If withdrawal requested, reject using reason Withdrawn by passenger and a message; no direct cancellation. In AWAITING_INFO, withdrawal message is a reply; resume IN_REVIEW. In PENDING_APPROVAL independent senior returns proposal first. Approved cannot be withdrawn.</bpmn:documentation>
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+      <bpmn:incoming>Flow_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_12</bpmn:outgoing>
+      <bpmn:outgoing>Flow_17</bpmn:outgoing>
+      <bpmn:outgoing>Flow_30</bpmn:outgoing>
+      <bpmn:outgoing>Flow_38</bpmn:outgoing>
+      <bpmn:outgoing>Flow_40</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="ask" name="Set AWAITING_INFO; send request; pause clock">
+      <bpmn:documentation>Record the required staff message atomically with AWAITING_INFO; stop the first-response clock if still active and pause decision time. Anchor the 30-calendar-day timer to this state entry.</bpmn:documentation><bpmn:incoming>Flow_12</bpmn:incoming>
+      <bpmn:outgoing>Flow_13</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="reply" name="Reply with information or withdrawal message [FR-23]">
+      <bpmn:documentation>FR-23, FR-32, §5.2: passenger responds to the current information request; reply returns claim to review. Correlate the passenger message to the current information request. A withdrawal message also completes this reply path; share the same message identifier with withdrawRecord to prevent duplicate recording.</bpmn:documentation><bpmn:incoming>Flow_13</bpmn:incoming>
+      <bpmn:outgoing>Flow_14</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:boundaryEvent id="infoTimeout" name="30 calendar days" attachedToRef="reply" cancelActivity="true">
+      <bpmn:outgoing>Flow_15</bpmn:outgoing>
+      <bpmn:timerEventDefinition>
+        <bpmn:timeDate>${informationDeadlineAt}</bpmn:timeDate>
+      </bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:serviceTask id="resume" name="Set IN_REVIEW; resume clock; notify/audit">
+      <bpmn:documentation>Retain the existing owner. Resume the active decision clock without counting the waiting interval; timeout is audited as System. Revalidate state before applying either reply or timeout.</bpmn:documentation><bpmn:incoming>Flow_14</bpmn:incoming>
+      <bpmn:incoming>F_infoJob</bpmn:incoming>
+      <bpmn:outgoing>Flow_16</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="amount" name="Valid amount?">
+      <bpmn:documentation>FR-22: positive amount &lt;=600 EUR; baggage &lt;=1500 EUR. R2 BR-07 is a suggested amount; deviation requires reason FR-28. Invalid amount does not transition.</bpmn:documentation>
+      <bpmn:incoming>Flow_17</bpmn:incoming>
+      <bpmn:outgoing>Flow_18</bpmn:outgoing>
+      <bpmn:outgoing>Flow_19</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="threshold" name="Amount &gt; €400?">
+      <bpmn:incoming>Flow_19</bpmn:incoming>
+      <bpmn:outgoing>Flow_20</bpmn:outgoing>
+      <bpmn:outgoing>Flow_21</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="propose" name="Set PENDING_APPROVAL; record proposer; notify seniors">
+      <bpmn:incoming>Flow_21</bpmn:incoming>
+      <bpmn:outgoing>Flow_22</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="confirm" name="Independent same-team senior confirms or returns [FR-24; BR-06]">
+      <bpmn:documentation>FR-24, FR-04, BR-06: independent second approval or return. Validate same team, senior role, confirmer != proposer for both confirm and return. Reject unauthorized attempt without state change. If withdrawal flag is set, return proposal with required comment. At least two active seniors per team (FR-04).</bpmn:documentation>
+      <bpmn:incoming>Flow_22</bpmn:incoming>
+      <bpmn:outgoing>Flow_23</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="confirmChoice" name="Senior decision?">
+      <bpmn:incoming>Flow_23</bpmn:incoming>
+      <bpmn:outgoing>Flow_24</bpmn:outgoing>
+      <bpmn:outgoing>Flow_25</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="return" name="Cancel proposal; set IN_REVIEW; notify owner">
+      <bpmn:incoming>Flow_25</bpmn:incoming>
+      <bpmn:outgoing>Flow_26</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="approve" name="Set APPROVED; lock amount; stop decision clock; notify">
+      <bpmn:documentation>Revalidate authorized owner approval or independent same-team senior confirmation, valid amount and absence of withdrawal request. Lock amount; stop decision time and clear escalation flag. An accepted decision also satisfies first response if not already recorded.</bpmn:documentation><bpmn:incoming>Flow_20</bpmn:incoming>
+      <bpmn:incoming>Flow_24</bpmn:incoming>
+      <bpmn:outgoing>Flow_27</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="pay" name="Register payment date &amp; reference [FR-22]">
+      <bpmn:documentation>FR-22, BR-01, FR-60: Finance registers payment date and bank transaction reference for an approved claim; actual bank transfer is outside the modeled system.</bpmn:documentation><bpmn:incoming>Flow_27</bpmn:incoming>
+      <bpmn:outgoing>Flow_28</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="close" name="Set CLOSED after payment; audit; notify">
+      <bpmn:documentation>Require APPROVED and recorded payment date/reference; atomically prevent duplicate payment registration. Audit and notify after closure.</bpmn:documentation><bpmn:incoming>Flow_28</bpmn:incoming>
+      <bpmn:outgoing>Flow_29</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="end" name="">
+      <bpmn:incoming>Flow_29</bpmn:incoming>
+      <bpmn:incoming>Flow_37</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="reject" name="Set REJECTED; record reason &amp; message; stop clock; notify">
+      <bpmn:documentation>Only the current owner may reject from IN_REVIEW; require a listed reason and passenger message. If withdrawing, use Withdrawn by passenger. Record the rejection time and whether an appeal has already been used; stop decision time and clear escalation flag.</bpmn:documentation><bpmn:incoming>Flow_30</bpmn:incoming>
+      <bpmn:outgoing>Flow_31</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="eligible" name="Appeal allowed?">
+      <bpmn:incoming>Flow_31</bpmn:incoming>
+      <bpmn:outgoing>Flow_32</bpmn:outgoing>
+      <bpmn:outgoing>Flow_33</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="appeal" name="Submit one reasoned appeal [FR-13]">
+      <bpmn:documentation>FR-13, §5.2: passenger submits a reasoned appeal. Validate reason, one appeal per claim, and the 30-calendar-day deadline measured from rejection. Late or duplicate attempts cannot transition the claim.</bpmn:documentation><bpmn:incoming>Flow_32</bpmn:incoming>
+      <bpmn:outgoing>Flow_34</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:boundaryEvent id="appealTimeout" name="30 calendar days" attachedToRef="appeal" cancelActivity="true">
+      <bpmn:outgoing>Flow_35</bpmn:outgoing>
+      <bpmn:timerEventDefinition>
+        <bpmn:timeDate>${appealDeadlineAt}</bpmn:timeDate>
+      </bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:serviceTask id="appealAssign" name="Assign eligible least-loaded senior; IN_REVIEW; reset decision clock">
+      <bpmn:documentation>Once, reason required, within 30 calendar days from rejection; exclude original rejecter, choose senior with fewest IN_REVIEW claims, alphabetical tie break. Decision clock restarts at appeal; first response does not restart.</bpmn:documentation>
+      <bpmn:incoming>Flow_34</bpmn:incoming>
+      <bpmn:outgoing>Flow_36</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="autoClose" name="Set CLOSED; audit; notify">
+      <bpmn:documentation>Next scheduled job (at least hourly) closes only REJECTED claims after 30 calendar days without appeal, or immediately eligible after appeal rejection or withdrawal. Recheck no accepted appeal before closing. Audit as system.</bpmn:documentation>
+      <bpmn:incoming>F_closeJob</bpmn:incoming>
+      <bpmn:outgoing>Flow_37</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="typeChange" name="Apply BR-05; preserve state; route/reassign if allowed">
+      <bpmn:documentation>BR-05: mandatory reason; owner or senior. R1 IN_REVIEW type correction limited to same team. R2 cross-team correction assigns least-loaded senior in destination team, alphabetical tie break; state stays IN_REVIEW. Recalculate deadlines from original submission per §6.</bpmn:documentation>
+      <bpmn:incoming>Flow_38</bpmn:incoming>
+      <bpmn:outgoing>Flow_39</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="message" name="Record staff message; notify; stop first-response clock">
+      <bpmn:incoming>Flow_40</bpmn:incoming>
+      <bpmn:outgoing>Flow_41</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:subProcess id="monitor" name="R2 — Deadline monitoring (non-interrupting event subprocess)" triggeredByEvent="true">
+      <bpmn:laneSet id="EscalationLanes">
+        <bpmn:lane id="EscSystem" name="System">
+          <bpmn:flowNodeRef>tick</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>check</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>kind</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>warn</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>firstState</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>first</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>firstAssigned</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>waitFirst</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>firstCheck</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>directorFirst</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>dec</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>decNotify</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>pending</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>seniorPending</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>waitDay</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>seniorDone</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>stillMissing</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>directorDec</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>monitorEnd</bpmn:flowNodeRef>
+        </bpmn:lane>
+        <bpmn:lane id="EscSenior" name="Senior Reviewer">
+          <bpmn:flowNodeRef>seniorOther</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>waitDayOther</bpmn:flowNodeRef>
+        </bpmn:lane>
+      </bpmn:laneSet>
+      <bpmn:startEvent id="tick" name="Due milestone" isInterrupting="false">
+        <bpmn:documentation>Recurring scheduler cycle: process each due milestone separately, including simultaneous first-response and decision milestones. Continue monitoring until the relevant clocks stop. The timeCycle expression is symbolic for this non-executable design.</bpmn:documentation><bpmn:outgoing>Flow_42</bpmn:outgoing>
+        <bpmn:timerEventDefinition>
+          <bpmn:timeCycle>${nextBusinessDeadlineEvent}</bpmn:timeCycle>
+        </bpmn:timerEventDefinition>
+      </bpmn:startEvent>
+      <bpmn:serviceTask id="check" name="Check active clock, claim state &amp; deduplication">
+        <bpmn:documentation>FR-40/41/42/43: Mon–Fri 09–17 Europe/Athens excluding official Greek holidays. Pause AWAITING_INFO; continue PENDING_APPROVAL. Stop first response on first staff message/info request/decision; stop decision on APPROVED/REJECTED. Type change recomputes from submission; appeal restarts decision only. Timer variables denote scheduler-computed dates/milestones; no runtime binding. Deduplicate by claim, clock version and milestone. Ignore stale events. Use distinct milestone identities for first response and decision. Recheck state and clock version before any notification, including when a warning and a breach are due together. Do not lose one milestone when another is processed.</bpmn:documentation>
+        <bpmn:incoming>Flow_42</bpmn:incoming>
+        <bpmn:outgoing>Flow_43</bpmn:outgoing>
+      </bpmn:serviceTask>
+      <bpmn:exclusiveGateway id="kind" name="Due milestone?">
+        <bpmn:incoming>Flow_43</bpmn:incoming>
+        <bpmn:outgoing>Flow_44</bpmn:outgoing>
+        <bpmn:outgoing>Flow_45</bpmn:outgoing>
+        <bpmn:outgoing>Flow_46</bpmn:outgoing>
+        <bpmn:outgoing>Flow_47</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:sendTask id="warn" name="Warn owner or unassigned team [BR-10; FR-41]">
+        <bpmn:incoming>Flow_44</bpmn:incoming>
+        <bpmn:outgoing>Flow_48</bpmn:outgoing>
+      </bpmn:sendTask>
+      <bpmn:sendTask id="first" name="Notify seniors: assign within 2 business hours [BR-11]">
+        <bpmn:incoming>M_firstUnassigned</bpmn:incoming>
+        <bpmn:outgoing>Flow_49</bpmn:outgoing>
+      </bpmn:sendTask>
+      <bpmn:serviceTask id="dec" name="Flag escalated; record breach [BR-12]">
+        <bpmn:incoming>Flow_46</bpmn:incoming>
+        <bpmn:outgoing>Flow_54</bpmn:outgoing>
+      </bpmn:serviceTask>
+      <bpmn:intermediateCatchEvent id="waitFirst" name="2 business hours">
+        <bpmn:incoming>Flow_49</bpmn:incoming>
+        <bpmn:incoming>M_firstWait</bpmn:incoming>
+        <bpmn:outgoing>Flow_50</bpmn:outgoing>
+        <bpmn:timerEventDefinition>
+          <bpmn:timeDate>${firstEscalationDueAt}</bpmn:timeDate>
+        </bpmn:timerEventDefinition>
+      </bpmn:intermediateCatchEvent>
+      <bpmn:exclusiveGateway id="firstCheck" name="Required action done?">
+        <bpmn:documentation>Evaluate original breach subtype: SUBMITTED breach resolves upon assignment; IN_REVIEW breach resolves upon first response. The main workflow continues during the two-business-hour window; no duplicate assignment or response task is created. If missing, notify Director only; no in-system Director action.</bpmn:documentation>
+        <bpmn:incoming>Flow_50</bpmn:incoming>
+        <bpmn:outgoing>Flow_51</bpmn:outgoing>
+        <bpmn:outgoing>Flow_52</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:sendTask id="directorFirst" name="Notify Director [BR-11/13]">
+        <bpmn:incoming>Flow_52</bpmn:incoming>
+        <bpmn:outgoing>Flow_53</bpmn:outgoing>
+      </bpmn:sendTask>
+      <bpmn:exclusiveGateway id="pending" name="Pending approval?">
+        <bpmn:incoming>M_decPending</bpmn:incoming>
+        <bpmn:outgoing>Flow_55</bpmn:outgoing>
+        <bpmn:outgoing>Flow_56</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:receiveTask id="seniorPending" name="Await main confirm/return [FR-24; BR-06]">
+        <bpmn:documentation>Await the existing main-path confirm/return action, not a duplicate approval. The scheduler observes recorded authorized action, including independent senior identity and mandatory return comment. A decision elsewhere invalidates stale monitoring.</bpmn:documentation>
+        <bpmn:incoming>Flow_55</bpmn:incoming>
+        <bpmn:outgoing>Flow_57</bpmn:outgoing>
+      </bpmn:receiveTask>
+      <bpmn:userTask id="seniorOther" name="Reassign / correct type / message new date [FR-26/22/23; BR-12]">
+        <bpmn:documentation>FR-26, FR-22, FR-23, FR-42, BR-05, BR-12, BR-13: senior escalation decision (R2). BR-12: authorized same-team senior may reassign, correct type (BR-05), or message passenger with new estimated decision date; new date becomes deadline. Reassignment/type changes synchronize existing main activity without duplicate state transitions. Escalation flag remains until decision. If still SUBMITTED, assignment is performed through the authorized R2 main-path assignment; do not create a second owner. If state changes while the task is pending, revalidate available actions and abandon stale work.</bpmn:documentation>
+        <bpmn:incoming>Flow_56</bpmn:incoming>
+        <bpmn:outgoing>Flow_58</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:serviceTask id="seniorDone" name="Apply valid action / acknowledge main action; reschedule deadline">
+        <bpmn:documentation>Main process and monitoring share one authoritative claim record and audit. Use atomic compare-and-set/version checks; no duplicate decisions. New deadline starts another monitoring cycle when applicable. Non-executable coordination is a design constraint, not tested engine behavior. Only a message with a new estimated decision date replaces the decision deadline under BR-12; a reassignment alone does not reset elapsed time. Type correction follows BR-05 and section 6 recalculation. Preserve escalation flag until decision.</bpmn:documentation>
+        <bpmn:incoming>Flow_57</bpmn:incoming>
+        <bpmn:incoming>Flow_58</bpmn:incoming>
+        <bpmn:outgoing>Flow_59</bpmn:outgoing>
+      </bpmn:serviceTask>
+      <bpmn:boundaryEvent id="waitDay" name="1 business day" attachedToRef="seniorPending" cancelActivity="false">
+        <bpmn:outgoing>Flow_60</bpmn:outgoing>
+        <bpmn:timerEventDefinition>
+          <bpmn:timeDate>${decisionEscalationDueAt}</bpmn:timeDate>
+        </bpmn:timerEventDefinition>
+      </bpmn:boundaryEvent>
+      <bpmn:boundaryEvent id="waitDayOther" name="1 business day" attachedToRef="seniorOther" cancelActivity="false">
+        <bpmn:outgoing>Flow_61</bpmn:outgoing>
+        <bpmn:timerEventDefinition>
+          <bpmn:timeDate>${decisionEscalationDueAt}</bpmn:timeDate>
+        </bpmn:timerEventDefinition>
+      </bpmn:boundaryEvent>
+      <bpmn:sendTask id="directorDec" name="Notify Director [BR-13]">
+        <bpmn:incoming>M_missingYes</bpmn:incoming>
+        <bpmn:outgoing>Flow_62</bpmn:outgoing>
+      </bpmn:sendTask>
+      <bpmn:endEvent id="monitorEnd" name="">
+        <bpmn:incoming>Flow_47</bpmn:incoming>
+        <bpmn:incoming>Flow_48</bpmn:incoming>
+        <bpmn:incoming>Flow_51</bpmn:incoming>
+        <bpmn:incoming>Flow_53</bpmn:incoming>
+        <bpmn:incoming>Flow_59</bpmn:incoming>
+        <bpmn:incoming>Flow_62</bpmn:incoming>
+        <bpmn:incoming>M_missingNo</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:exclusiveGateway id="firstState" name="Unassigned?">
+        <bpmn:incoming>Flow_45</bpmn:incoming>
+        <bpmn:outgoing>M_firstUnassigned</bpmn:outgoing>
+        <bpmn:outgoing>M_firstAssigned</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:sendTask id="firstAssigned" name="Notify owner + seniors: respond [BR-11]">
+        <bpmn:incoming>M_firstAssigned</bpmn:incoming>
+        <bpmn:outgoing>M_firstWait</bpmn:outgoing>
+      </bpmn:sendTask>
+      <bpmn:sendTask id="decNotify" name="Notify team seniors [BR-12]">
+        <bpmn:incoming>Flow_54</bpmn:incoming>
+        <bpmn:outgoing>M_decPending</bpmn:outgoing>
+      </bpmn:sendTask>
+      <bpmn:exclusiveGateway id="stillMissing" name="Still no senior action?">
+        <bpmn:documentation>One business day after decision breach: recheck current claim and whether any senior acted for this escalation. Notify Director only if no action; timer does not interrupt work. Cancel/ignore stale escalation on decision. Director intervenes outside system.</bpmn:documentation>
+        <bpmn:incoming>Flow_60</bpmn:incoming>
+        <bpmn:incoming>Flow_61</bpmn:incoming>
+        <bpmn:outgoing>M_missingYes</bpmn:outgoing>
+        <bpmn:outgoing>M_missingNo</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:sequenceFlow id="Flow_42" sourceRef="tick" targetRef="check"/>
+      <bpmn:sequenceFlow id="Flow_43" sourceRef="check" targetRef="kind"/>
+      <bpmn:sequenceFlow id="Flow_44" sourceRef="kind" targetRef="warn" name="80% active deadline">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">80% active deadline</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_45" sourceRef="kind" targetRef="firstState" name="First response overdue">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">First response overdue</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_46" sourceRef="kind" targetRef="dec" name="Decision overdue">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">Decision overdue</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_47" sourceRef="kind" targetRef="monitorEnd" name="Stale / already handled">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">Stale / already handled</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_48" sourceRef="warn" targetRef="monitorEnd"/>
+      <bpmn:sequenceFlow id="Flow_49" sourceRef="first" targetRef="waitFirst"/>
+      <bpmn:sequenceFlow id="Flow_50" sourceRef="waitFirst" targetRef="firstCheck"/>
+      <bpmn:sequenceFlow id="Flow_51" sourceRef="firstCheck" targetRef="monitorEnd" name="Assigned or responded, per breach type">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">Assigned or responded, per breach type</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_52" sourceRef="firstCheck" targetRef="directorFirst" name="Required action still missing">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">Required action still missing</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_53" sourceRef="directorFirst" targetRef="monitorEnd"/>
+      <bpmn:sequenceFlow id="Flow_54" sourceRef="dec" targetRef="decNotify"/>
+      <bpmn:sequenceFlow id="Flow_55" sourceRef="pending" targetRef="seniorPending" name="Yes">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">Yes</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_56" sourceRef="pending" targetRef="seniorOther" name="No">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">No</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="Flow_57" sourceRef="seniorPending" targetRef="seniorDone"/>
+      <bpmn:sequenceFlow id="Flow_58" sourceRef="seniorOther" targetRef="seniorDone"/>
+      <bpmn:sequenceFlow id="Flow_59" sourceRef="seniorDone" targetRef="monitorEnd"/>
+      <bpmn:sequenceFlow id="Flow_60" sourceRef="waitDay" targetRef="stillMissing"/>
+      <bpmn:sequenceFlow id="Flow_61" sourceRef="waitDayOther" targetRef="stillMissing"/>
+      <bpmn:sequenceFlow id="Flow_62" sourceRef="directorDec" targetRef="monitorEnd"/>
+      <bpmn:sequenceFlow id="M_firstUnassigned" sourceRef="firstState" targetRef="first" name="SUBMITTED">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">SUBMITTED</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="M_firstAssigned" sourceRef="firstState" targetRef="firstAssigned" name="IN_REVIEW; no first response">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">IN_REVIEW; no first response</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="M_firstWait" sourceRef="firstAssigned" targetRef="waitFirst"/>
+      <bpmn:sequenceFlow id="M_decPending" sourceRef="decNotify" targetRef="pending"/>
+      <bpmn:sequenceFlow id="M_missingYes" sourceRef="stillMissing" targetRef="directorDec" name="No senior action and claim still active">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">No senior action and claim still active</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="M_missingNo" sourceRef="stillMissing" targetRef="monitorEnd" name="Resolved / stale">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">Resolved / stale</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+    </bpmn:subProcess>
+    <bpmn:userTask id="preType" name="Correct type with reason [FR-22; BR-05]">
+      <bpmn:documentation>FR-22, BR-05: senior corrects claim type while SUBMITTED, gives justification; retain status and reroute to the new team if required.</bpmn:documentation><bpmn:incoming>F_preType</bpmn:incoming>
+      <bpmn:outgoing>F_preRoute</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="preRoute" name="Re-route SUBMITTED; recompute deadlines">
+      <bpmn:incoming>F_preRoute</bpmn:incoming>
+      <bpmn:outgoing>F_preBack</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="recordOwner" name="Set IN_REVIEW; record owner; notify">
+      <bpmn:documentation>Exactly one owner. Take/assign must atomically validate SUBMITTED and own-team membership; otherwise no state change. FR-21, FR-26, BR-03/04.</bpmn:documentation>
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:outgoing>F_owner</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:intermediateCatchEvent id="hourlyInfo" name="Next hourly job">
+      <bpmn:documentation>Next scheduled job (at least hourly) after 30 calendar days without reply. Recheck latest state and whether a reply was already accepted.</bpmn:documentation>
+      <bpmn:incoming>Flow_15</bpmn:incoming>
+      <bpmn:outgoing>F_infoJob</bpmn:outgoing>
+      <bpmn:timerEventDefinition>
+        <bpmn:timeDate>${nextHourlyJobAt}</bpmn:timeDate>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="hourlyClose" name="Next hourly job">
+      <bpmn:incoming>Flow_33</bpmn:incoming>
+      <bpmn:incoming>Flow_35</bpmn:incoming>
+      <bpmn:outgoing>F_closeJob</bpmn:outgoing>
+      <bpmn:timerEventDefinition>
+        <bpmn:timeDate>${nextHourlyJobAt}</bpmn:timeDate>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:subProcess id="withdraw" name="Withdrawal message (non-interrupting event subprocess)" triggeredByEvent="true">
+      <bpmn:startEvent id="withdrawStart" name="Passenger withdrawal message [FR-23]" isInterrupting="false">
+        <bpmn:outgoing>W1</bpmn:outgoing>
+        <bpmn:messageEventDefinition messageRef="WithdrawalMessage"/>
+      </bpmn:startEvent>
+      <bpmn:exclusiveGateway id="withdrawEligible" name="Open and not approved?">
+        <bpmn:incoming>W1</bpmn:incoming>
+        <bpmn:outgoing>W2</bpmn:outgoing>
+        <bpmn:outgoing>W3</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:serviceTask id="withdrawRecord" name="Record message / flag; notify owner or team">
+        <bpmn:documentation>FR-23: message is recorded, no direct status transition. For AWAITING_INFO it is handled by the existing reply path; for PENDING_APPROVAL it triggers return by an independent senior; for SUBMITTED it waits for take/assign; owner then rejects with withdrawal reason. Approved/closed not eligible. The same message must be recorded once, including when correlated to an outstanding information request. Atomic state validation prevents withdrawal after approval. No direct transition to CLOSED.</bpmn:documentation>
+        <bpmn:incoming>W2</bpmn:incoming>
+        <bpmn:outgoing>W4</bpmn:outgoing>
+      </bpmn:serviceTask>
+      <bpmn:endEvent id="withdrawEnd" name="">
+        <bpmn:incoming>W3</bpmn:incoming>
+        <bpmn:incoming>W4</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="W1" sourceRef="withdrawStart" targetRef="withdrawEligible"/>
+      <bpmn:sequenceFlow id="W2" sourceRef="withdrawEligible" targetRef="withdrawRecord" name="SUBMITTED / IN_REVIEW / AWAITING_INFO / PENDING_APPROVAL">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">SUBMITTED / IN_REVIEW / AWAITING_INFO / PENDING_APPROVAL</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="W3" sourceRef="withdrawEligible" targetRef="withdrawEnd" name="Other status: no withdrawal">
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">Other status: no withdrawal</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="W4" sourceRef="withdrawRecord" targetRef="withdrawEnd"/>
+    </bpmn:subProcess>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="start" targetRef="submit"/>
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="submit" targetRef="register"/>
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="register" targetRef="assignChoice"/>
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="assignChoice" targetRef="take" name="Handler takes">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">Handler takes</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="assignChoice" targetRef="assign" name="Senior assigns (R2)">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">Senior assigns (R2)</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="take" targetRef="recordOwner"/>
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="assign" targetRef="recordOwner"/>
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="owner" targetRef="handlerReview" name="Handler">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">Handler</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="owner" targetRef="seniorReview" name="Senior">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">Senior</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="handlerReview" targetRef="decision"/>
+    <bpmn:sequenceFlow id="Flow_11" sourceRef="seniorReview" targetRef="decision"/>
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="decision" targetRef="ask" name="Request info; not withdrawn">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">Request info; not withdrawn</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_13" sourceRef="ask" targetRef="reply"/>
+    <bpmn:sequenceFlow id="Flow_14" sourceRef="reply" targetRef="resume" name="Reply"/>
+    <bpmn:sequenceFlow id="Flow_15" sourceRef="infoTimeout" targetRef="hourlyInfo" name="No reply"/>
+    <bpmn:sequenceFlow id="Flow_16" sourceRef="resume" targetRef="owner"/>
+    <bpmn:sequenceFlow id="Flow_17" sourceRef="decision" targetRef="amount" name="Approve/propose; not withdrawn">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">Approve/propose; not withdrawn</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_18" sourceRef="amount" targetRef="owner" name="Invalid">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">Invalid</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_19" sourceRef="amount" targetRef="threshold" name="0 &lt; amount ≤ type cap">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">0 &lt; amount ≤ type cap</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_20" sourceRef="threshold" targetRef="approve" name="≤ €400">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">≤ €400</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_21" sourceRef="threshold" targetRef="propose" name="&gt; €400">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">&gt; €400</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_22" sourceRef="propose" targetRef="confirm"/>
+    <bpmn:sequenceFlow id="Flow_23" sourceRef="confirm" targetRef="confirmChoice"/>
+    <bpmn:sequenceFlow id="Flow_24" sourceRef="confirmChoice" targetRef="approve" name="Confirm; eligible senior; not withdrawn">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">Confirm; eligible senior; not withdrawn</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_25" sourceRef="confirmChoice" targetRef="return" name="Return + mandatory comment; eligible senior">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">Return + mandatory comment; eligible senior</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_26" sourceRef="return" targetRef="owner"/>
+    <bpmn:sequenceFlow id="Flow_27" sourceRef="approve" targetRef="pay"/>
+    <bpmn:sequenceFlow id="Flow_28" sourceRef="pay" targetRef="close"/>
+    <bpmn:sequenceFlow id="Flow_29" sourceRef="close" targetRef="end"/>
+    <bpmn:sequenceFlow id="Flow_30" sourceRef="decision" targetRef="reject" name="Reject / withdrawal reason + message">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">Reject / withdrawal reason + message</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_31" sourceRef="reject" targetRef="eligible"/>
+    <bpmn:sequenceFlow id="Flow_32" sourceRef="eligible" targetRef="appeal" name="First rejection; not withdrawn">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">First rejection; not withdrawn</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_33" sourceRef="eligible" targetRef="hourlyClose" name="Appeal rejected or withdrawn">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">Appeal rejected or withdrawn</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_34" sourceRef="appeal" targetRef="appealAssign" name="Eligible appeal"/>
+    <bpmn:sequenceFlow id="Flow_35" sourceRef="appealTimeout" targetRef="hourlyClose" name="No appeal"/>
+    <bpmn:sequenceFlow id="Flow_36" sourceRef="appealAssign" targetRef="owner"/>
+    <bpmn:sequenceFlow id="Flow_37" sourceRef="autoClose" targetRef="end"/>
+    <bpmn:sequenceFlow id="Flow_38" sourceRef="decision" targetRef="typeChange" name="Correct type + reason">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">Correct type + reason</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_39" sourceRef="typeChange" targetRef="owner"/>
+    <bpmn:sequenceFlow id="Flow_40" sourceRef="decision" targetRef="message" name="Send staff message">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">Send staff message</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_41" sourceRef="message" targetRef="owner"/>
+    <bpmn:sequenceFlow id="F_preType" sourceRef="assignChoice" targetRef="preType" name="Senior corrects type">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">Senior corrects type</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F_preRoute" sourceRef="preType" targetRef="preRoute"/>
+    <bpmn:sequenceFlow id="F_preBack" sourceRef="preRoute" targetRef="assignChoice"/>
+    <bpmn:sequenceFlow id="F_owner" sourceRef="recordOwner" targetRef="owner"/>
+    <bpmn:sequenceFlow id="F_infoJob" sourceRef="hourlyInfo" targetRef="resume"/>
+    <bpmn:sequenceFlow id="F_closeJob" sourceRef="hourlyClose" targetRef="autoClose"/>
+  </bpmn:process>
+  <bpmn:collaboration id="Collab">
+    <bpmn:participant id="Pool" name="Flight Claims Management Process" processRef="Claims"/>
+  </bpmn:collaboration>
+  <bpmndi:BPMNDiagram id="Diagram">
+    <bpmndi:BPMNPlane id="Plane" bpmnElement="Collab">
+      <bpmndi:BPMNShape id="DI_Pool" bpmnElement="Pool" isHorizontal="true">
+        <dc:Bounds x="20" y="30" width="6250" height="2880"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Lane0" bpmnElement="Lane0" isHorizontal="true">
+        <dc:Bounds x="50" y="30" width="6220" height="260"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Lane1" bpmnElement="Lane1" isHorizontal="true">
+        <dc:Bounds x="50" y="290" width="6220" height="230"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Lane2" bpmnElement="Lane2" isHorizontal="true">
+        <dc:Bounds x="50" y="520" width="6220" height="260"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Lane3" bpmnElement="Lane3" isHorizontal="true">
+        <dc:Bounds x="50" y="780" width="6220" height="210"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Lane4" bpmnElement="Lane4" isHorizontal="true">
+        <dc:Bounds x="50" y="990" width="6220" height="1920"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_start" bpmnElement="start">
+        <dc:Bounds x="105" y="125" width="40" height="40"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_submit" bpmnElement="submit">
+        <dc:Bounds x="195" y="99" width="210" height="92"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_reply" bpmnElement="reply">
+        <dc:Bounds x="2195" y="99" width="210" height="92"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_appeal" bpmnElement="appeal">
+        <dc:Bounds x="4295" y="99" width="210" height="92"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_take" bpmnElement="take">
+        <dc:Bounds x="875" y="349" width="210" height="92"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_handlerReview" bpmnElement="handlerReview">
+        <dc:Bounds x="1595" y="349" width="210" height="92"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_preType" bpmnElement="preType">
+        <dc:Bounds x="875" y="634" width="210" height="92"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_assign" bpmnElement="assign">
+        <dc:Bounds x="1145" y="579" width="210" height="92"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_seniorReview" bpmnElement="seniorReview">
+        <dc:Bounds x="1595" y="579" width="210" height="92"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_confirm" bpmnElement="confirm">
+        <dc:Bounds x="3355" y="579" width="210" height="92"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_pay" bpmnElement="pay">
+        <dc:Bounds x="5445" y="829" width="210" height="92"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_register" bpmnElement="register">
+        <dc:Bounds x="435" y="1054" width="210" height="92"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_assignChoice" bpmnElement="assignChoice">
+        <dc:Bounds x="720" y="1070" width="60" height="60"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="665.0" y="1135" width="170" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_preRoute" bpmnElement="preRoute">
+        <dc:Bounds x="875" y="1214" width="210" height="92"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_recordOwner" bpmnElement="recordOwner">
+        <dc:Bounds x="1345" y="1054" width="210" height="92"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_owner" bpmnElement="owner">
+        <dc:Bounds x="1670" y="1070" width="60" height="60"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1615.0" y="1135" width="170" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_decision" bpmnElement="decision">
+        <dc:Bounds x="1910" y="1070" width="60" height="60"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1855.0" y="1135" width="170" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_ask" bpmnElement="ask">
+        <dc:Bounds x="2095" y="1054" width="210" height="92"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_resume" bpmnElement="resume">
+        <dc:Bounds x="2415" y="1054" width="210" height="92"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_hourlyInfo" bpmnElement="hourlyInfo">
+        <dc:Bounds x="2500" y="1280" width="40" height="40"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2435.0" y="1325" width="170" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_amount" bpmnElement="amount">
+        <dc:Bounds x="2720" y="1070" width="60" height="60"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2665.0" y="1135" width="170" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_threshold" bpmnElement="threshold">
+        <dc:Bounds x="2970" y="1070" width="60" height="60"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2915.0" y="1135" width="170" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_propose" bpmnElement="propose">
+        <dc:Bounds x="3145" y="1054" width="210" height="92"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_confirmChoice" bpmnElement="confirmChoice">
+        <dc:Bounds x="3670" y="1070" width="60" height="60"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3615.0" y="1135" width="170" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_return" bpmnElement="return">
+        <dc:Bounds x="3595" y="1254" width="210" height="92"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_approve" bpmnElement="approve">
+        <dc:Bounds x="4945" y="1054" width="210" height="92"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_close" bpmnElement="close">
+        <dc:Bounds x="5715" y="1054" width="210" height="92"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_end" bpmnElement="end">
+        <dc:Bounds x="6070" y="1080" width="40" height="40"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_reject" bpmnElement="reject">
+        <dc:Bounds x="2795" y="1414" width="210" height="92"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_eligible" bpmnElement="eligible">
+        <dc:Bounds x="3270" y="1430" width="60" height="60"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3215.0" y="1495" width="170" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_appealAssign" bpmnElement="appealAssign">
+        <dc:Bounds x="4295" y="1254" width="210" height="92"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_hourlyClose" bpmnElement="hourlyClose">
+        <dc:Bounds x="4620" y="1440" width="40" height="40"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="4555.0" y="1485" width="170" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_autoClose" bpmnElement="autoClose">
+        <dc:Bounds x="4945" y="1414" width="210" height="92"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_typeChange" bpmnElement="typeChange">
+        <dc:Bounds x="2095" y="1414" width="210" height="92"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_message" bpmnElement="message">
+        <dc:Bounds x="2365" y="1414" width="210" height="92"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_infoTimeout" bpmnElement="infoTimeout">
+        <dc:Bounds x="2345" y="171" width="40" height="40"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2280.0" y="216" width="170" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_appealTimeout" bpmnElement="appealTimeout">
+        <dc:Bounds x="4445" y="171" width="40" height="40"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="4380.0" y="216" width="170" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_monitor" bpmnElement="monitor" isExpanded="true">
+        <dc:Bounds x="90" y="1690" width="4550" height="1140"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_EscSystem" bpmnElement="EscSystem" isHorizontal="true">
+        <dc:Bounds x="120" y="1740" width="4520" height="770"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_EscSenior" bpmnElement="EscSenior" isHorizontal="true">
+        <dc:Bounds x="120" y="2510" width="4520" height="320"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_tick" bpmnElement="tick">
+        <dc:Bounds x="190" y="2030" width="40" height="40"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="125.0" y="2075" width="170" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_check" bpmnElement="check">
+        <dc:Bounds x="325" y="2004" width="210" height="92"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_kind" bpmnElement="kind">
+        <dc:Bounds x="620" y="2020" width="60" height="60"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="565.0" y="2085" width="170" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_warn" bpmnElement="warn">
+        <dc:Bounds x="845" y="1784" width="210" height="92"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_firstState" bpmnElement="firstState">
+        <dc:Bounds x="920" y="2010" width="60" height="60"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="865.0" y="2075" width="170" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_first" bpmnElement="first">
+        <dc:Bounds x="1155" y="1884" width="210" height="92"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_firstAssigned" bpmnElement="firstAssigned">
+        <dc:Bounds x="1155" y="2064" width="210" height="92"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_waitFirst" bpmnElement="waitFirst">
+        <dc:Bounds x="1490" y="2020" width="40" height="40"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1425.0" y="2065" width="170" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_firstCheck" bpmnElement="firstCheck">
+        <dc:Bounds x="1710" y="2010" width="60" height="60"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1655.0" y="2075" width="170" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_directorFirst" bpmnElement="directorFirst">
+        <dc:Bounds x="1945" y="1884" width="210" height="92"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_dec" bpmnElement="dec">
+        <dc:Bounds x="845" y="2264" width="210" height="92"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_decNotify" bpmnElement="decNotify">
+        <dc:Bounds x="1155" y="2264" width="210" height="92"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_pending" bpmnElement="pending">
+        <dc:Bounds x="1480" y="2280" width="60" height="60"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1425.0" y="2345" width="170" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_seniorPending" bpmnElement="seniorPending">
+        <dc:Bounds x="1675" y="2264" width="210" height="92"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_seniorOther" bpmnElement="seniorOther">
+        <dc:Bounds x="1675" y="2614" width="210" height="92"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_seniorDone" bpmnElement="seniorDone">
+        <dc:Bounds x="2345" y="2264" width="210" height="92"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_stillMissing" bpmnElement="stillMissing">
+        <dc:Bounds x="2420" y="2450" width="60" height="60"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2365.0" y="2515" width="170" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_directorDec" bpmnElement="directorDec">
+        <dc:Bounds x="2675" y="2434" width="210" height="92"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_monitorEnd" bpmnElement="monitorEnd">
+        <dc:Bounds x="3310" y="2030" width="40" height="40"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_waitDay" bpmnElement="waitDay">
+        <dc:Bounds x="1825" y="2336" width="40" height="40"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1760.0" y="2381" width="170" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_waitDayOther" bpmnElement="waitDayOther">
+        <dc:Bounds x="1825" y="2686" width="40" height="40"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1760.0" y="2731" width="170" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_withdraw" bpmnElement="withdraw" isExpanded="true">
+        <dc:Bounds x="4720" y="1690" width="1510" height="650"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_withdrawStart" bpmnElement="withdrawStart">
+        <dc:Bounds x="4830" y="1900" width="40" height="40"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="4765.0" y="1945" width="170" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_withdrawEligible" bpmnElement="withdrawEligible">
+        <dc:Bounds x="5050" y="1890" width="60" height="60"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="4995.0" y="1955" width="170" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_withdrawRecord" bpmnElement="withdrawRecord">
+        <dc:Bounds x="5375" y="1874" width="210" height="92"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_withdrawEnd" bpmnElement="withdrawEnd">
+        <dc:Bounds x="6000" y="1900" width="40" height="40"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="DI_Flow_1" bpmnElement="Flow_1">
+        <di:waypoint x="145" y="145.0"/>
+        <di:waypoint x="195" y="145.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_21" bpmnElement="Flow_21">
+        <di:waypoint x="3030" y="1100.0"/>
+        <di:waypoint x="3145" y="1100.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3037.5" y="1070.0" width="100" height="36"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_12" bpmnElement="Flow_12">
+        <di:waypoint x="1970" y="1100.0"/>
+        <di:waypoint x="2095" y="1100.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1951.5" y="1070.0" width="162" height="36"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_19" bpmnElement="Flow_19">
+        <di:waypoint x="2780" y="1100.0"/>
+        <di:waypoint x="2970" y="1100.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2812.0" y="1070.0" width="126" height="36"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_3" bpmnElement="Flow_3">
+        <di:waypoint x="645" y="1100.0"/>
+        <di:waypoint x="720" y="1100.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_F_owner" bpmnElement="F_owner">
+        <di:waypoint x="1555" y="1100.0"/>
+        <di:waypoint x="1670" y="1100.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_F_closeJob" bpmnElement="F_closeJob">
+        <di:waypoint x="4660" y="1460.0"/>
+        <di:waypoint x="4945" y="1460.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_29" bpmnElement="Flow_29">
+        <di:waypoint x="5925" y="1100.0"/>
+        <di:waypoint x="6070" y="1100.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_31" bpmnElement="Flow_31">
+        <di:waypoint x="3005" y="1460.0"/>
+        <di:waypoint x="3270" y="1460.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_28" bpmnElement="Flow_28">
+        <di:waypoint x="5655" y="875.0"/>
+        <di:waypoint x="5700" y="880"/>
+        <di:waypoint x="5700" y="1100"/>
+        <di:waypoint x="5715" y="1100.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_38" bpmnElement="Flow_38">
+        <di:waypoint x="1940.0" y="1130"/>
+        <di:waypoint x="1940" y="1460"/>
+        <di:waypoint x="2095" y="1460.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1954.5" y="1430.0" width="126" height="36"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_F_preRoute" bpmnElement="F_preRoute">
+        <di:waypoint x="980.0" y="726"/>
+        <di:waypoint x="980.0" y="1214"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_F_preType" bpmnElement="F_preType">
+        <di:waypoint x="750.0" y="1070"/>
+        <di:waypoint x="750" y="680"/>
+        <di:waypoint x="875" y="680.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="752.5" y="650.0" width="120" height="36"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_7" bpmnElement="Flow_7">
+        <di:waypoint x="1250.0" y="671"/>
+        <di:waypoint x="1250" y="1100"/>
+        <di:waypoint x="1345" y="1100.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_22" bpmnElement="Flow_22">
+        <di:waypoint x="3355" y="1100.0"/>
+        <di:waypoint x="3460" y="1100"/>
+        <di:waypoint x="3460.0" y="671"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_27" bpmnElement="Flow_27">
+        <di:waypoint x="5155" y="1100.0"/>
+        <di:waypoint x="5420" y="1100"/>
+        <di:waypoint x="5420" y="880"/>
+        <di:waypoint x="5445" y="875.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_40" bpmnElement="Flow_40">
+        <di:waypoint x="1970" y="1100.0"/>
+        <di:waypoint x="1990" y="1100"/>
+        <di:waypoint x="1990" y="1390"/>
+        <di:waypoint x="2340" y="1390"/>
+        <di:waypoint x="2340" y="1460"/>
+        <di:waypoint x="2365" y="1460.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2111.0" y="1360.0" width="108" height="36"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_11" bpmnElement="Flow_11">
+        <di:waypoint x="1805" y="625.0"/>
+        <di:waypoint x="1890" y="620"/>
+        <di:waypoint x="1890" y="1100"/>
+        <di:waypoint x="1910" y="1100.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_23" bpmnElement="Flow_23">
+        <di:waypoint x="3565" y="625.0"/>
+        <di:waypoint x="3650" y="620"/>
+        <di:waypoint x="3650" y="1100"/>
+        <di:waypoint x="3670" y="1100.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_17" bpmnElement="Flow_17">
+        <di:waypoint x="1940.0" y="1070"/>
+        <di:waypoint x="1940" y="1030"/>
+        <di:waypoint x="2700" y="1030"/>
+        <di:waypoint x="2700" y="1100"/>
+        <di:waypoint x="2720" y="1100.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2230.0" y="1000.0" width="180" height="36"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_4" bpmnElement="Flow_4">
+        <di:waypoint x="780" y="1100.0"/>
+        <di:waypoint x="860" y="1100"/>
+        <di:waypoint x="860" y="400"/>
+        <di:waypoint x="875" y="395.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="770.0" y="1070.0" width="100" height="36"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_5" bpmnElement="Flow_5">
+        <di:waypoint x="750.0" y="1070"/>
+        <di:waypoint x="750" y="1050"/>
+        <di:waypoint x="1120" y="1050"/>
+        <di:waypoint x="1120" y="620"/>
+        <di:waypoint x="1145" y="625.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="878.0" y="1020.0" width="114" height="36"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_10" bpmnElement="Flow_10">
+        <di:waypoint x="1805" y="395.0"/>
+        <di:waypoint x="1930" y="400"/>
+        <di:waypoint x="1930" y="1050"/>
+        <di:waypoint x="1940" y="1050"/>
+        <di:waypoint x="1940.0" y="1070"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_13" bpmnElement="Flow_13">
+        <di:waypoint x="2200.0" y="1054"/>
+        <di:waypoint x="2200" y="210"/>
+        <di:waypoint x="2300" y="210"/>
+        <di:waypoint x="2300.0" y="191"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_34" bpmnElement="Flow_34">
+        <di:waypoint x="4400.0" y="191"/>
+        <di:waypoint x="4400.0" y="1254"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="4350.0" y="692.5" width="100" height="36"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_6" bpmnElement="Flow_6">
+        <di:waypoint x="1085" y="395.0"/>
+        <di:waypoint x="1450" y="400"/>
+        <di:waypoint x="1450.0" y="1054"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_14" bpmnElement="Flow_14">
+        <di:waypoint x="2405" y="145.0"/>
+        <di:waypoint x="2520" y="140"/>
+        <di:waypoint x="2520.0" y="1054"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2412.5" y="112.5" width="100" height="36"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_2" bpmnElement="Flow_2">
+        <di:waypoint x="405" y="145.0"/>
+        <di:waypoint x="420" y="140"/>
+        <di:waypoint x="420" y="1100"/>
+        <di:waypoint x="435" y="1100.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_30" bpmnElement="Flow_30">
+        <di:waypoint x="1970" y="1100.0"/>
+        <di:waypoint x="2000" y="1100"/>
+        <di:waypoint x="2000" y="1380"/>
+        <di:waypoint x="2780" y="1380"/>
+        <di:waypoint x="2780" y="1460"/>
+        <di:waypoint x="2795" y="1460.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2282.0" y="1350.0" width="216" height="36"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_15" bpmnElement="Flow_15">
+        <di:waypoint x="2365.0" y="211"/>
+        <di:waypoint x="2360" y="1300"/>
+        <di:waypoint x="2500" y="1300.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2380.0" y="1270.0" width="100" height="36"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_24" bpmnElement="Flow_24">
+        <di:waypoint x="3730" y="1100.0"/>
+        <di:waypoint x="4945" y="1100.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="4220.5" y="1070.0" width="234" height="36"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_33" bpmnElement="Flow_33">
+        <di:waypoint x="3330" y="1460.0"/>
+        <di:waypoint x="4620" y="1460.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3891.0" y="1430.0" width="168" height="36"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_35" bpmnElement="Flow_35">
+        <di:waypoint x="4465.0" y="211"/>
+        <di:waypoint x="4460" y="1230"/>
+        <di:waypoint x="4640" y="1230"/>
+        <di:waypoint x="4640.0" y="1440"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="4500.0" y="1200.0" width="100" height="36"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_37" bpmnElement="Flow_37">
+        <di:waypoint x="5155" y="1460.0"/>
+        <di:waypoint x="6090" y="1460"/>
+        <di:waypoint x="6090.0" y="1120"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_20" bpmnElement="Flow_20">
+        <di:waypoint x="3000.0" y="1130"/>
+        <di:waypoint x="3000" y="1170"/>
+        <di:waypoint x="5050" y="1170"/>
+        <di:waypoint x="5050.0" y="1146"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3975.0" y="1140.0" width="100" height="36"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_32" bpmnElement="Flow_32">
+        <di:waypoint x="3300.0" y="1430"/>
+        <di:waypoint x="3300" y="1180"/>
+        <di:waypoint x="4280" y="1180"/>
+        <di:waypoint x="4280" y="140"/>
+        <di:waypoint x="4295" y="145.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3700.0" y="1150.0" width="180" height="36"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_25" bpmnElement="Flow_25">
+        <di:waypoint x="3700.0" y="1130"/>
+        <di:waypoint x="3700.0" y="1254"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3571.0" y="1162.0" width="258" height="36"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_F_preBack" bpmnElement="F_preBack">
+        <di:waypoint x="875" y="1260.0"/>
+        <di:waypoint x="750" y="1260"/>
+        <di:waypoint x="750.0" y="1130"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_F_infoJob" bpmnElement="F_infoJob">
+        <di:waypoint x="2520.0" y="1280"/>
+        <di:waypoint x="2520.0" y="1146"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_9" bpmnElement="Flow_9">
+        <di:waypoint x="1700.0" y="1070"/>
+        <di:waypoint x="1700.0" y="671"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1650.0" y="840.5" width="100" height="36"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_16" bpmnElement="Flow_16">
+        <di:waypoint x="2520.0" y="1146"/>
+        <di:waypoint x="2520" y="1170"/>
+        <di:waypoint x="1700" y="1170"/>
+        <di:waypoint x="1700.0" y="1130"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_39" bpmnElement="Flow_39">
+        <di:waypoint x="2095" y="1460.0"/>
+        <di:waypoint x="2080" y="1460"/>
+        <di:waypoint x="2080" y="1470"/>
+        <di:waypoint x="1750" y="1470"/>
+        <di:waypoint x="1750" y="1100"/>
+        <di:waypoint x="1730" y="1100.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_8" bpmnElement="Flow_8">
+        <di:waypoint x="1700.0" y="1070"/>
+        <di:waypoint x="1700" y="1050"/>
+        <di:waypoint x="1580" y="1050"/>
+        <di:waypoint x="1580" y="400"/>
+        <di:waypoint x="1595" y="395.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1590.0" y="1020.0" width="100" height="36"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_41" bpmnElement="Flow_41">
+        <di:waypoint x="2365" y="1460.0"/>
+        <di:waypoint x="2320" y="1460"/>
+        <di:waypoint x="2320" y="1530"/>
+        <di:waypoint x="1700" y="1530"/>
+        <di:waypoint x="1700.0" y="1130"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_18" bpmnElement="Flow_18">
+        <di:waypoint x="2750.0" y="1070"/>
+        <di:waypoint x="2750" y="1020"/>
+        <di:waypoint x="1750" y="1020"/>
+        <di:waypoint x="1750" y="1100"/>
+        <di:waypoint x="1730" y="1100.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2200.0" y="990.0" width="100" height="36"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_26" bpmnElement="Flow_26">
+        <di:waypoint x="3700.0" y="1254"/>
+        <di:waypoint x="3700" y="1230"/>
+        <di:waypoint x="1760" y="1230"/>
+        <di:waypoint x="1760" y="1100"/>
+        <di:waypoint x="1730" y="1100.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_36" bpmnElement="Flow_36">
+        <di:waypoint x="4295" y="1300.0"/>
+        <di:waypoint x="3820" y="1300"/>
+        <di:waypoint x="3820" y="1190"/>
+        <di:waypoint x="1770" y="1190"/>
+        <di:waypoint x="1770" y="1100"/>
+        <di:waypoint x="1730" y="1100.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_42" bpmnElement="Flow_42">
+        <di:waypoint x="230" y="2050.0"/>
+        <di:waypoint x="325" y="2050.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_55" bpmnElement="Flow_55">
+        <di:waypoint x="1540" y="2310.0"/>
+        <di:waypoint x="1675" y="2310.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1557.5" y="2280.0" width="100" height="36"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_50" bpmnElement="Flow_50">
+        <di:waypoint x="1530" y="2040.0"/>
+        <di:waypoint x="1710" y="2040.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_M_missingYes" bpmnElement="M_missingYes">
+        <di:waypoint x="2480" y="2480.0"/>
+        <di:waypoint x="2675" y="2480.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2460.5" y="2450.0" width="234" height="36"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_M_firstAssigned" bpmnElement="M_firstAssigned">
+        <di:waypoint x="980" y="2040.0"/>
+        <di:waypoint x="1260" y="2040"/>
+        <di:waypoint x="1260.0" y="2064"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1036.0" y="2010.0" width="168" height="36"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_45" bpmnElement="Flow_45">
+        <di:waypoint x="680" y="2050.0"/>
+        <di:waypoint x="900" y="2050"/>
+        <di:waypoint x="900" y="2040"/>
+        <di:waypoint x="920" y="2040.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="724.0" y="2020.0" width="132" height="36"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_54" bpmnElement="Flow_54">
+        <di:waypoint x="1055" y="2310.0"/>
+        <di:waypoint x="1155" y="2310.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_43" bpmnElement="Flow_43">
+        <di:waypoint x="535" y="2050.0"/>
+        <di:waypoint x="620" y="2050.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_M_decPending" bpmnElement="M_decPending">
+        <di:waypoint x="1365" y="2310.0"/>
+        <di:waypoint x="1480" y="2310.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_52" bpmnElement="Flow_52">
+        <di:waypoint x="1740.0" y="2010"/>
+        <di:waypoint x="1740" y="1930"/>
+        <di:waypoint x="1945" y="1930.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1755.5" y="1900.0" width="174" height="36"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_M_firstUnassigned" bpmnElement="M_firstUnassigned">
+        <di:waypoint x="950.0" y="2010"/>
+        <di:waypoint x="950" y="1930"/>
+        <di:waypoint x="1155" y="1930.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1002.5" y="1900.0" width="100" height="36"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_M_firstWait" bpmnElement="M_firstWait">
+        <di:waypoint x="1365" y="2110.0"/>
+        <di:waypoint x="1470" y="2110"/>
+        <di:waypoint x="1470" y="2040"/>
+        <di:waypoint x="1490" y="2040.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_44" bpmnElement="Flow_44">
+        <di:waypoint x="650.0" y="2020"/>
+        <di:waypoint x="650" y="1830"/>
+        <di:waypoint x="845" y="1830.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="690.5" y="1800.0" width="114" height="36"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_46" bpmnElement="Flow_46">
+        <di:waypoint x="650.0" y="2080"/>
+        <di:waypoint x="650" y="2310"/>
+        <di:waypoint x="845" y="2310.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="697.5" y="2280.0" width="100" height="36"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_49" bpmnElement="Flow_49">
+        <di:waypoint x="1365" y="1930.0"/>
+        <di:waypoint x="1510" y="1930"/>
+        <di:waypoint x="1510.0" y="2020"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_56" bpmnElement="Flow_56">
+        <di:waypoint x="1510.0" y="2340"/>
+        <di:waypoint x="1510" y="2660"/>
+        <di:waypoint x="1675" y="2660.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1542.5" y="2630.0" width="100" height="36"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_57" bpmnElement="Flow_57">
+        <di:waypoint x="1885" y="2310.0"/>
+        <di:waypoint x="2345" y="2310.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_60" bpmnElement="Flow_60">
+        <di:waypoint x="1845.0" y="2376"/>
+        <di:waypoint x="1840" y="2480"/>
+        <di:waypoint x="2420" y="2480.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_61" bpmnElement="Flow_61">
+        <di:waypoint x="1845.0" y="2726"/>
+        <di:waypoint x="1840" y="2750"/>
+        <di:waypoint x="2450" y="2750"/>
+        <di:waypoint x="2450.0" y="2510"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_58" bpmnElement="Flow_58">
+        <di:waypoint x="1885" y="2660.0"/>
+        <di:waypoint x="2320" y="2660"/>
+        <di:waypoint x="2320" y="2310"/>
+        <di:waypoint x="2345" y="2310.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_62" bpmnElement="Flow_62">
+        <di:waypoint x="2885" y="2480.0"/>
+        <di:waypoint x="3290" y="2480"/>
+        <di:waypoint x="3290" y="2050"/>
+        <di:waypoint x="3310" y="2050.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_59" bpmnElement="Flow_59">
+        <di:waypoint x="2555" y="2310.0"/>
+        <di:waypoint x="3330" y="2310"/>
+        <di:waypoint x="3330.0" y="2070"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_M_missingNo" bpmnElement="M_missingNo">
+        <di:waypoint x="2450.0" y="2450"/>
+        <di:waypoint x="2450" y="2380"/>
+        <di:waypoint x="3370" y="2380"/>
+        <di:waypoint x="3370" y="2050"/>
+        <di:waypoint x="3350" y="2050.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2860.0" y="2350.0" width="100" height="36"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_53" bpmnElement="Flow_53">
+        <di:waypoint x="2155" y="1930.0"/>
+        <di:waypoint x="3330" y="1930"/>
+        <di:waypoint x="3330.0" y="2030"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_51" bpmnElement="Flow_51">
+        <di:waypoint x="1770" y="2040.0"/>
+        <di:waypoint x="3290" y="2040"/>
+        <di:waypoint x="3290" y="2050"/>
+        <di:waypoint x="3310" y="2050.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2416.0" y="2010.0" width="228" height="36"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_47" bpmnElement="Flow_47">
+        <di:waypoint x="680" y="2050.0"/>
+        <di:waypoint x="700" y="2050"/>
+        <di:waypoint x="700" y="2180"/>
+        <di:waypoint x="3280" y="2180"/>
+        <di:waypoint x="3280" y="2050"/>
+        <di:waypoint x="3310" y="2050.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1921.0" y="2150.0" width="138" height="36"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Flow_48" bpmnElement="Flow_48">
+        <di:waypoint x="1055" y="1830.0"/>
+        <di:waypoint x="3290" y="1830"/>
+        <di:waypoint x="3290" y="2050"/>
+        <di:waypoint x="3310" y="2050.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_W1" bpmnElement="W1">
+        <di:waypoint x="4870" y="1920.0"/>
+        <di:waypoint x="5050" y="1920.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_W2" bpmnElement="W2">
+        <di:waypoint x="5110" y="1920.0"/>
+        <di:waypoint x="5375" y="1920.0"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="5112.5" y="1890.0" width="260" height="36"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_W4" bpmnElement="W4">
+        <di:waypoint x="5585" y="1920.0"/>
+        <di:waypoint x="6000" y="1920.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_W3" bpmnElement="W3">
+        <di:waypoint x="5080.0" y="1890"/>
+        <di:waypoint x="5080" y="1850"/>
+        <di:waypoint x="6020" y="1850"/>
+        <di:waypoint x="6020.0" y="1900"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="5469.0" y="1820.0" width="162" height="36"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
