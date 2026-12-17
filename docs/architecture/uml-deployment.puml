@@ -1,0 +1,50 @@
+@startuml uml-deployment
+skinparam shadowing false
+
+title UML Deployment Diagram (Production Environment) - Flight Claims Management System
+
+node "Client Browsers\n(Desktop & Mobile >= 360px, NFR-14)" as Clients {
+    artifact "Passenger & Staff Web UI\n(HTML5 / JS / CSS, WCAG 2.1 AA, NFR-13)" as WebUi
+}
+
+cloud "EU Cloud Provider Region\n(GDPR Data Residency within EU: C-01, NFR-10)" as EUCloud {
+    node "Ingress / Reverse Proxy\n(TLS Termination, NFR-07)" as ProxyNode {
+        artifact "Reverse Proxy / Load Balancer\n(TLS 1.2+, HSTS)" as ProxyArt
+    }
+
+    node "Container Runtime Cluster\n(NFR-16 | 99.5% Availability NFR-04 | Zero-Downtime NFR-05)" as ClusterNode {
+        node "Web App Containers\n[2x Replicas]" as WebNodes {
+            artifact "web-app:r1" as WebArt
+        }
+        node "Claim Management Service Containers\n[2x Replicas, <300ms p95 NFR-01]" as ApiNodes {
+            artifact "claim-management-service:r1" as ApiArt
+        }
+        node "Background Worker\n[1x Active / Standby]" as WorkerNode {
+            artifact "background-worker:r1" as WorkerArt
+        }
+    }
+
+    node "Database Tier (EU Region)\n(C-03 | 5-Yr History NFR-03)" as DbTier {
+        database "PostgreSQL Primary\n(Encrypted Storage, Daily Backups)" as PgPrimary
+        database "PostgreSQL Standby\n(Automated Failover, NFR-04)" as PgStandby
+    }
+}
+
+node "Corporate Network (C-02)" as CorpNet {
+    artifact "Corporate SMTP Relay [IF-01]" as SmtpArt
+    artifact "Airline Operations / R2 Systems [IF-02, IF-05]" as R2Art
+}
+
+Clients -- ProxyNode : HTTPS (TLS 1.2+, NFR-07)
+ProxyNode -- WebNodes : HTTPS / JSON (Internal TLS)
+ProxyNode -- ApiNodes : HTTPS / JSON (Internal TLS)
+WebNodes -- ApiNodes : REST / JSON (Internal TLS)
+WorkerNode -- ApiNodes : REST / JSON (Internal TLS, §5.2 30d Jobs)
+
+ApiNodes -- PgPrimary : SQL / TLS
+WorkerNode -- PgPrimary : SQL / TLS
+PgPrimary -- PgStandby : Streaming Replication / TLS
+
+WorkerNode -- SmtpArt : SMTP / STARTTLS (IF-01, NFR-06)
+R2Art -- ProxyNode : HTTPS REST / JSON [R2]
+@enduml
