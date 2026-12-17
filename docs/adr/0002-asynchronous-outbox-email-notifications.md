@@ -1,4 +1,4 @@
-# ADR-0002: Asynchronous Outbox for Email Notifications
+﻿# ADR-0002: Asynchronous Outbox for Email Notifications
 
 ## Status
 Accepted
