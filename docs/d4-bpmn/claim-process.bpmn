@@ -54,7 +54,7 @@
         <bpmn:flowNodeRef>withdraw</bpmn:flowNodeRef>
       </bpmn:lane>
     </bpmn:laneSet>
-    <bpmn:startEvent id="start" name="">
+    <bpmn:startEvent id="start" name="Start">
       <bpmn:outgoing>Flow_1</bpmn:outgoing>
     </bpmn:startEvent>
     <bpmn:userTask id="submit" name="Submit claim [FR-10]">

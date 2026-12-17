@@ -10,8 +10,8 @@ Baseline: Flight Claims Requirements v1.5, §§2, 4–6, 11; assignment README (
 |---|---|
 | `README.md` | Diagram, element catalog, lifecycle, timers, escalation scenario, assumptions and review |
 | `claim-process.bpmn` | Editable BPMN 2.0 XML |
-| `img/claim-process.svg` | DI-derived vector preview for zooming |
-| `img/claim-process.png` | PNG rendered from the vector preview; replace with native Modeler export before acceptance |
+| `img/claim-process.svg` | Updated DI-derived SVG preview for zooming |
+| `img/claim-process.png` | Native Camunda Modeler PNG export |
 
 ## 2. The diagram
 
@@ -217,7 +217,7 @@ Calendar review: the 12th, 15th and 16th working days were independently recalcu
 - Notification-only Director has no lane; notification occurs through send tasks. Routine FR-31/32 notifications are combined with service tasks and asynchronous retries per FR-33. The detailed architecture must remain consistent with P3.
 - A non-owner senior's authorized type correction during review is a concurrent same-state operation, specified in the guard, not a separate expanded task. The first-response escalation branch observes the existing assignment/review task instead of creating a duplicate owner task. Pending approval escalation observes the same independent decision instead of creating another approval task.
 - Concurrent events require atomic validation and deduplication against one authoritative claim record. This behavior is specified but not demonstrated by execution of the BPMN.
-- R2 senior assignment, cross-team review reassignment and deadline monitoring are included for P4; they are inactive in R1. The native image export and peer review remain outstanding.
+- R2 senior assignment, cross-team review reassignment and deadline monitoring are included for P4; they are inactive in R1. The native PNG export and updated SVG preview are included. Final peer approval remains outstanding.
 
 ## 8. Review and acceptance
 
@@ -245,9 +245,9 @@ These are desk checks against the diagram and its documented guards, not execute
 - [ ] Check every §5.2 transition and reject illegal transitions under BR-01/02/06.
 - [ ] Verify gateway labels, loops, timer types, business-time calculations, notification-only Director and all FR/BR references.
 - [ ] Walk through the scenario in section 6; attempt token simulation if appropriate for the descriptive model, and document any limitation. No successful simulation is claimed.
-- [ ] Replace `img/claim-process.png` with the native Modeler export from the final source; optionally export SVG natively too.
-- [ ] Submit a Pull Request with `Refs #N`, obtain another member's review/approval, merge and create tag `d4` after acceptance.
+- [x] Generate native PNG export and update the SVG preview.
+- [ ] Obtain final peer approval on PR #34 (Refs #32), merge and create tag `d4` after acceptance.
 
 ### Validation scope
 
-Revision 4 adds FR documentation to all 11 user tasks, an element catalog, gateway and timer tables, integrated scenario, assumptions and a review checklist. The BPMN diagram geometry and sequence flows are unchanged from revision 3. The diagram previews are derived from the same existing SVG; native export, BPMN XSD conformance, runtime concurrency and token simulation are not verified.
+Revision 4 adds FR documentation to all 11 user tasks, an element catalog, gateway and timer tables, integrated scenario, assumptions and a review checklist. The BPMN diagram geometry and sequence flows are unchanged from revision 3. Revision 5 adds the Start Event label, native Camunda Modeler PNG export and updated DI-derived SVG preview. BPMN XSD conformance, runtime concurrency and successful token simulation remain unverified.
