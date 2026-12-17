@@ -4,10 +4,10 @@ LAYOUT_WITH_LEGEND()
 
 title System Context (C4) - Flight Claims Management System (R1 Baseline)
 
-Person(passenger, "Passenger", "Submits claims, tracks status, exchanges messages, updates IBAN, and files appeals (FR-01, FR-10, FR-13, FR-23).")
+Person(passenger, "Passenger", "Submits claims, tracks status, messages, updates IBAN (own), and files appeals (FR-01, FR-10, FR-13, FR-23, NFR-09).")
 Person(handler, "Claims Handler", "Takes claims from team queue, requests info, evaluates <= 400 EUR or rejects (FR-20..FR-24).")
 Person(senior, "Senior Assessor", "Confirms/returns > 400 EUR proposals (BR-06), reviews appeals (FR-13, FR-24).")
-Person(finance, "Finance Officer", "Views approved claims with IBAN and records bank payment (FR-03, FR-22, FR-61).")
+Person(finance, "Finance Officer", "Views only APPROVED or paid CLOSED claims with IBAN to record payment; no attachments, messages or internal notes (FR-03, FR-22, NFR-09).")
 Person(director, "Customer Service Director", "Views claim history [R1]; dashboards & CSV export [R3] (FR-50, FR-51, FR-61).")
 Person(admin, "System Administrator", "Manages staff accounts, roles & teams [R1]; SLA policies [R2] (FR-02, FR-04, FR-43).")
 
@@ -22,7 +22,7 @@ System_Ext(flights, "Flight Data System [IF-05] [R2]", "Read-only flight schedul
 Rel(passenger, fcms, "Submits & tracks claims, messages, appeals", "HTTPS (TLS 1.2+)")
 Rel(handler, fcms, "Processes team queue & evaluates claims", "HTTPS (TLS 1.2+)")
 Rel(senior, fcms, "Second approval (BR-06) & appeal review", "HTTPS (TLS 1.2+)")
-Rel(finance, fcms, "Views approved claims & IBAN, records payment", "HTTPS (TLS 1.2+)")
+Rel(finance, fcms, "Views APPROVED/paid CLOSED & IBAN, records payment", "HTTPS (TLS 1.2+)")
 Rel(director, fcms, "Views history [R1]; KPIs & reports [R3]", "HTTPS (TLS 1.2+)")
 Rel(admin, fcms, "Manages users, roles & teams [R1]; SLAs [R2]", "HTTPS (TLS 1.2+)")
 

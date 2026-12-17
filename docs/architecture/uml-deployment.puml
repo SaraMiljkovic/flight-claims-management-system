@@ -12,7 +12,7 @@ cloud "EU Cloud Provider Region\n(GDPR Data Residency within EU: C-01, NFR-10)" 
         artifact "Reverse Proxy / Load Balancer\n(TLS 1.2+, HSTS)" as ProxyArt
     }
 
-    node "Container Runtime Cluster\n(NFR-16 | >99.5% NFR-04 | Zero-Downtime NFR-05)" as ClusterNode {
+    node "Container Runtime Cluster\n(NFR-16 | 99.5% Availability NFR-04 | Zero-Downtime NFR-05)" as ClusterNode {
         node "Web App Containers\n[2x Replicas]" as WebNodes {
             artifact "web-app:r1" as WebArt
         }
@@ -39,6 +39,7 @@ Clients -- ProxyNode : HTTPS (TLS 1.2+, NFR-07)
 ProxyNode -- WebNodes : HTTPS / JSON (Internal TLS)
 ProxyNode -- ApiNodes : HTTPS / JSON (Internal TLS)
 WebNodes -- ApiNodes : REST / JSON (Internal TLS)
+WorkerNode -- ApiNodes : REST / JSON (Internal TLS, §5.2 30d Jobs)
 
 ApiNodes -- PgPrimary : SQL / TLS
 WorkerNode -- PgPrimary : SQL / TLS

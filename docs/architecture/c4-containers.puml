@@ -9,9 +9,9 @@ Person(staff, "Internal Staff", "Claims Handler, Senior Assessor, Finance Office
 
 System_Boundary(fcms, "Flight Claims Management System [ADR-0001, NFR-16]") {
     Container(web_app, "Web Application", "Container: TypeScript / SPA + SSR", "Bilingual (EL/EN, C-04) accessible web UI (WCAG 2.1 AA, NFR-13, NFR-14) for passengers and staff.")
-    Container(api_service, "Claim Management Service", "Container: Modular Monolith REST API", "Enforces 7-state lifecycle (§5.2), RBAC & IBAN isolation (ADR-0003, NFR-09), four-eyes rule (BR-06), and audit logging (FR-60).")
-    Container(worker, "Background Worker", "Container: Scheduled & Outbox Worker", "Polls transactional outbox for 24h SMTP retries (ADR-0002, NFR-06) and runs hourly 30-day auto-transitions (§5.2).")
-    ContainerDb(db, "Relational Database", "Container: PostgreSQL (C-03)", "Stores users, teams, claims, encrypted IBANs, approval proposals, payments, immutable ClaimEvents, and outbox rows (ADR-0001..0003).")
+    Container(api_service, "Claim Management Service", "Container: Modular Monolith REST API", "Enforces 7-state lifecycle (§5.2), RBAC & IBAN isolation (ADR-0003, FR-03, NFR-09), four-eyes rule (BR-06), and FR-60/NFR-10 audit logging.")
+    Container(worker, "Background Worker", "Container: Scheduled & Outbox Worker", "Polls outbox for 24h SMTP retries (ADR-0002, NFR-06) and triggers hourly 30-day transition jobs via Claim Management Service (§5.2).")
+    ContainerDb(db, "Relational Database", "Container: PostgreSQL (C-03)", "Stores users, teams, claims, encrypted IBANs, approval proposals, payments, immutable ClaimEvents, staff access logs, and outbox rows (ADR-0001..0003).")
 }
 
 System_Ext(smtp, "Corporate SMTP Server [IF-01]", "Existing corporate SMTP server (C-02).")
@@ -24,10 +24,11 @@ Rel(passenger, web_app, "Submits & tracks claims, messages, appeals", "HTTPS (TL
 Rel(staff, web_app, "Handles queues, approvals, payments, admin", "HTTPS (TLS 1.2+)")
 
 Rel(web_app, api_service, "Invokes role-scoped API operations", "REST / JSON over HTTPS")
+Rel(worker, api_service, "Triggers hourly 30-day timeout transitions (§5.2)", "REST / JSON over HTTPS (Internal)")
 Rel(ext_systems, api_service, "Submits & queries claims via API key [R2]", "REST / JSON over HTTPS")
 
-Rel(api_service, db, "Reads/writes domain entities, audit & outbox rows", "SQL / TLS")
-Rel(worker, db, "Polls pending outbox & overdue claims", "SQL / TLS")
+Rel(api_service, db, "Reads/writes domain entities, audit/access logs & outbox rows", "SQL / TLS")
+Rel(worker, db, "Polls pending outbox rows", "SQL / TLS")
 
 Rel(worker, smtp, "Dispatches queued notification emails", "SMTP / STARTTLS")
 Rel(api_service, idp, "Validates staff OIDC tokens [R3]", "OIDC / HTTPS")
