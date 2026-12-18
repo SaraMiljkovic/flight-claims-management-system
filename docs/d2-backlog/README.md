@@ -10,7 +10,7 @@ This document records the Product Backlog for the Flight Claims Management Syste
 
 The official specification remains unchanged. Its 14 initial user stories, original indicative points and release assignments are retained as the baseline. Detailed acceptance criteria below clarify observable behavior using FR, BR and claim-lifecycle rules. Any refinement or proposed decomposition is explicitly identified.
 
-The original 14 stories retain the indicative Story Points from Section 10 as the initial planning baseline. The US-07 dashboard epic is decomposed into five independently estimated child stories. The backlog order, sprint allocation and capacity assumptions were reviewed in [PR #25](https://github.com/SaraMiljkovic/flight-claims-management-system/pull/25#issuecomment-7651820547).
+The US-07 dashboard epic is decomposed into five independently estimated child stories. The backlog order, sprint allocation and capacity assumptions were reviewed in [PR #25](https://github.com/SaraMiljkovic/flight-claims-management-system/pull/25#issuecomment-7651820547).
 
 ## 2. Team roles
 
@@ -56,7 +56,7 @@ All 14 initial stories have been created as GitHub Issues. The issue description
 - US-10: 5 criteria — staff account/role management, team membership, minimum senior count, role permissions and passenger self-registration.
 - US-11: 3 criteria — successful sign-in, invalid credentials and NFR-07 security.
 - US-12: 7 criteria — proposal, independent same-team reviewer, return with comment, notifications, self-approval prevention and senior-proposer case.
-- US-13: 7 criteria — eligible appeal, ineligible appeal, independent senior assignment, deadline reset/notification and closure after rejected appeal.
+- US-13: 7 criteria — eligible and ineligible appeals, independent senior assignment, appeal timestamp and notification, automatic closure and withdrawal handling. SLA deadline recalculation belongs to R2 (FR-40).
 - US-14: 7 criteria — Finance worklist access, IBAN permissions, single payment, duplicate prevention, audit events and immutable history.
 
 The README requires at least two Given/When/Then acceptance criteria for every story selected for Sprint 1. The stories currently exceed this minimum, subject to team review.
@@ -154,12 +154,6 @@ US-04 follows these foundational stories because notifications depend on claim s
 
 R2 stories follow R1 because they are Should requirements. R3 dashboard metrics follow R1/R2 because they depend on accumulated claim, decision and payment data.
 
-### 6.3 Release point totals
-
-- R1: 5 + 3 + 5 + 2 + 5 + 3 + 3 + 8 + 3 + 3 = **40 SP**.
-- R2: 3 + 8 + 5 = **16 SP**.
-- R3: 3 + 3 + 2 + 2 + 3 = **13 SP**.
-
 
 ## 7. Sprint and Release plan
 
@@ -242,8 +236,6 @@ A story is Ready for Sprint Planning when:
 - The story is sufficiently small for one sprint (normally ≤ 8 SP). Any unresolved external dependency must be documented and must not jeopardize the Sprint Goal; otherwise the story stays in Backlog.
 - The Product Owner has clarified open questions and the team has agreed an estimate.
 
-**Status:** Proposed refined baseline for Team 88. Team confirmation and formal PR approval remain pending.
-
 ## 9. Definition of Done (DoD)
 
 A story is Done in the planned system when:
@@ -285,7 +277,7 @@ The [final delivery criteria](../d1-plan/specification-review.md#final-delivery-
 
 [GitHub Project](https://github.com/users/SaraMiljkovic/projects/4/views/1). The previous baseline records the existing fields, four iterations and workflow rules. Current live Project settings were not independently verified in this refinement.
 
-After #35 is accepted, reconcile iteration dates/names, Sprint Goal and story assignments with §7; remove the parent epic #11 Points value while retaining the original estimate in its description; verify child points, sub-issue links #19–#23 and #26–#29, statuses, privacy, repository linkage and access. Update stale issue-body sprint and estimation metadata only after team confirmation. Verify workflows Item added → Backlog, Item closed → Done, and PR merged disabled. The repository must be private before submission. No board or issue edits are implied by this documentation change.
+After #35 is accepted, reconcile iteration dates/names, Sprint Goal and story assignments with §7; remove the parent epic #11 Points value while retaining the original estimate in its description; verify child points, sub-issue links #19–#23 and #26–#29, statuses, privacy, repository linkage and access. Update stale issue-body sprint and estimation metadata only after team confirmation. Verify workflows Item added → Backlog, Item closed → Done, and PR merged disabled. The repository must be private before submission. Seven issue descriptions have been refined as documented in §12. Live Project configuration remains pending verification and alignment with #35.
 
 ## 11. P2 checklist
 
