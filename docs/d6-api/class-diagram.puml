@@ -1,0 +1,174 @@
+@startuml
+title Claim Management Service - Design class diagram
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+enum ClaimStatus {
+ SUBMITTED
+ IN_REVIEW
+ AWAITING_INFO
+ PENDING_APPROVAL
+ APPROVED
+ REJECTED
+ CLOSED
+}
+enum ClaimType {
+ DELAY
+ CANCELLATION
+ DENIED_BOARDING
+ BAGGAGE
+}
+class User {
+ +id: UUID
+ +name: String
+ +email: String
+ -passwordHash: String
+ +role: Role
+ +active: Boolean
+ +language: String
+}
+class Team {
+ +id: UUID
+ +name: String
+ +supportedTypes: Set<ClaimType>
+}
+class Flight {
+ +flightNumber: String
+ +flightDate: Date
+ +distanceKm: Integer [R2]
+ +arrivalDelayMinutes: Integer [R2]
+ +intraEU: Boolean [R2]
+ +extraordinary: Boolean [R2]
+}
+class Claim {
+ +id: ClaimId
+ +pnr: String
+ +type: ClaimType
+ +description: String
+ +status: ClaimStatus
+ +beneficiaryName: String
+ -encryptedIban: Ciphertext
+ +submittedAt: DateTime
+ +updatedAt: DateTime
+ +approvedAmountCents: Integer [0..1]
+ +appealUsed: Boolean
+ +informationDeadlineAt: DateTime [0..1]
+ +appealDeadlineAt: DateTime [0..1]
+ +escalated: Boolean [R2]
+ +take(owner)
+ +requestInformation(message)
+ +approve(amount)
+ +propose(amount)
+ +reject(reason, message)
+ +appeal(reason)
+ +registerPayment(date, reference)
+}
+class ApprovalProposal {
+ +id: UUID
+ +amountCents: Integer
+ +createdAt: DateTime
+ +decision: ProposalStatus
+ +comment: String [0..1]
+ +decidedAt: DateTime [0..1]
+ +decide(reviewer, decision, comment)
+}
+class Payment {
+ +id: UUID
+ +amountCents: Integer
+ +executionDate: Date
+ +transactionReference: String
+ +beneficiarySnapshot: String
+ -encryptedIbanSnapshot: Ciphertext
+}
+class Message {
+ +id: UUID
+ +text: String
+ +createdAt: DateTime
+ +withdrawalRequested: Boolean
+}
+class Appeal {
+ +reason: String
+ +submittedAt: DateTime
+}
+class ClaimEvent {
+ +id: UUID
+ +eventType: String
+ +actorId: String
+ +at: DateTime
+ +oldValue: String [0..1]
+ +newValue: String [0..1]
+}
+class AccessLog {
+ +actorId: UUID
+ +claimId: ClaimId
+ +at: DateTime
+ +allowed: Boolean
+}
+class OutboxNotification {
+ +id: UUID
+ +eventKey: String
+ +recipientId: UUID
+ +status: String
+ +nextRetryAt: DateTime
+ +expiresAt: DateTime
+}
+class ClaimWorkflowService <<service>> {
+ +execute(command, actor)
+ +runLifecycleJobs(now)
+}
+class AuthorizationPolicy <<service>> {
+ +checkRoleTeamOwner(actor, claim, action)
+ +projectAllowedFields(actor, claim)
+ +checkIndependentReviewer(actor, proposal)
+}
+class DeadlinePolicy <<R2>> {
+ +firstResponseBusinessHours: Integer
+ +decisionBusinessHours: Integer
+}
+User "0..*" -- "0..1" Team : member
+Claim "0..*" --> "1" User : passenger
+Claim "0..*" --> "0..1" User : owner
+Claim "0..*" --> "1" Team : routed team
+Claim "0..*" --> "1" Flight
+Claim --> ClaimStatus
+Claim --> ClaimType
+Claim "1" *-- "0..*" ApprovalProposal
+Claim "1" *-- "0..1" Payment
+Claim "1" *-- "0..*" Message
+Claim "1" *-- "0..1" Appeal
+Claim "1" *-- "0..*" ClaimEvent
+Claim "1" -- "0..*" AccessLog
+Claim "1" -- "0..*" OutboxNotification
+ApprovalProposal "0..*" --> "1" User : proposer
+ApprovalProposal "0..*" --> "0..1" User : reviewer
+Payment "0..*" --> "1" User : Finance recorder
+Message "0..*" --> "1" User : author
+ClaimWorkflowService ..> AuthorizationPolicy
+ClaimWorkflowService ..> Claim
+ClaimWorkflowService ..> ClaimEvent
+ClaimWorkflowService ..> OutboxNotification
+ClaimWorkflowService ..> DeadlinePolicy : R2 only
+note right of Claim
+ BR-03: exactly one owner in
+ IN_REVIEW, AWAITING_INFO,
+ PENDING_APPROVAL.
+ BR-02: CLOSED immutable.
+ BR-06: approved amount immutable.
+ FR-22: positive, <=600 EUR
+ (<=1500 EUR baggage).
+end note
+note bottom of ApprovalProposal
+ BR-06: proposer != reviewer;
+ active senior, same team.
+ Only one pending proposal.
+end note
+note bottom of Payment
+ One payment per claim.
+ Snapshot encrypted IBAN;
+ no bank transfer operation.
+end note
+note bottom of ClaimEvent
+ FR-60: IBAN change event
+ without old/new IBAN values.
+ Actor = SYSTEM for scheduled jobs.
+end note
+@enduml

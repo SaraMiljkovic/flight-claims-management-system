@@ -1,0 +1,43 @@
+@startuml
+title Independent second approval above EUR 400
+actor "Assigned owner" as Owner
+actor "Same-team senior" as Senior
+participant "Claims API" as API
+participant "Authorization & Policy Guard" as Auth
+participant "Lifecycle Workflow" as Workflow
+database PostgreSQL as DB
+Owner -> API : POST /claims/{id}/proposals {amountCents:60000}
+API -> Auth : Check owner, role, team
+API -> Workflow : Validate IN_REVIEW, amount >400 EUR, type cap
+Workflow -> DB : atomic proposal + actor + PENDING_APPROVAL
+Workflow -> DB : append audit and notification outbox; commit
+Workflow --> API : pending proposal
+API --> Owner : 201 Created
+Senior -> API : POST /claims/{id}/proposals/{pid}/decision
+API -> Auth : Active same-team senior != proposer (BR-06)
+alt proposer or ineligible reviewer
+ Auth --> API : deny
+ API --> Senior : 403 Forbidden
+else authorized reviewer
+ API -> Workflow : validate pending proposal and current state
+ alt stale / duplicate / invalid state
+  Workflow --> API : conflict
+  API --> Senior : 409 Conflict
+ else CONFIRM and no withdrawal
+  Workflow -> DB : atomic decision actor/time + APPROVED + lock amount
+  Workflow -> DB : audit + outbox; commit
+  API --> Senior : 200 APPROVED
+ else RETURN with mandatory comment
+  Workflow -> DB : atomic return + cancel proposal + IN_REVIEW
+  Workflow -> DB : audit + outbox; commit
+  API --> Senior : 200 IN_REVIEW, same owner
+ else invalid return input
+  API --> Senior : 400 Validation error
+ end
+end
+note over Owner,Workflow
+ A direct approval >400 EUR within the type cap returns 409.
+ Confirmation never changes proposed amount, and an eligible
+ senior proposer requires a different same-team reviewer.
+end note
+@enduml

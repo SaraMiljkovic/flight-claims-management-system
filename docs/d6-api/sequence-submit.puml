@@ -1,0 +1,47 @@
+@startuml
+title Claim submission and asynchronous email
+actor Passenger
+participant "Web Application" as Web
+participant "Claims API" as API
+participant "Authorization & Policy Guard" as Auth
+participant "Claim Intake & Routing" as Intake
+database PostgreSQL as DB
+participant "Background Worker" as Worker
+participant "Corporate SMTP (IF-01)" as SMTP
+Passenger -> Web : Submit booking, flight, type, beneficiary/IBAN
+Web -> API : POST /claims (submitClaim)
+API -> Auth : Authenticate, require passenger
+alt unauthenticated or forbidden
+ Auth --> API : 401 or 403
+ API --> Web : Error (no sensitive values)
+else authorized
+ API -> Intake : Validate PNR, non-future date, IBAN, route
+ alt invalid input
+  Intake --> API : 400 VALIDATION_ERROR
+  API --> Web : Validation error
+ else valid
+  Intake -> DB : begin transaction
+  Intake -> DB : insert SUBMITTED + ID + timestamp + routed team
+  Intake -> DB : append ClaimEvent (redacted) + notification outbox
+  Intake -> DB : commit
+  Intake --> API : claim receipt
+  API --> Web : 201 Created
+  Web --> Passenger : Claim reference
+ end
+end
+loop asynchronous poll; retry for up to 24h
+ Worker -> DB : Reserve pending outbox entry
+ Worker -> SMTP : Send passenger submission email
+ alt SMTP success
+  SMTP --> Worker : accepted
+  Worker -> DB : mark sent
+ else temporary failure
+  SMTP --> Worker : unavailable
+  Worker -> DB : schedule retry / record expiry
+ end
+end
+note over API,SMTP
+ FR-33: email failure cannot fail submission.
+ ADR-0002: durable transactional outbox.
+end note
+@enduml

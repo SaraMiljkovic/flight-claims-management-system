@@ -3,7 +3,7 @@
 Team 88 · Flight Claims Management System  
 Tracking issue: [#39](https://github.com/SaraMiljkovic/flight-claims-management-system/issues/39)
 
-**Status:** In progress. Based on Flight Claims Requirements v1.5 (§§2, 4–8, 11), assignment README (10 December 2026), merged P3 architecture and merged P4 BPMN. Detailed elective acceptance criteria in the Helpdesk case study §11.2 and any newer handout must still be checked before approval.
+**Status:** In progress. Based on Flight Claims Requirements v1.5 (§§2, 4–8, 11), assignment README (10 December 2026), merged P3 architecture and merged P4 BPMN. Acceptance criteria checked against the assignment README (21 December 2026), Helpdesk §11.2 and the Flight Claims-specific §11.
 
 ## 1. Scope and design boundary
 
@@ -14,7 +14,7 @@ R1 implements the mandatory workflows. R2-only operations exercised by the [P4 d
 ## 2. Proposed API contract conventions
 
 - Base path `/api/v1`; named operation IDs are stable references for P7.
-- Role, active account, team and ownership are derived server-side; never accepted from client claims of identity. The precise token/session mechanism is a design choice to be confirmed in OpenAPI.
+- Role, active account, team and ownership are derived server-side; never accepted from client claims of identity. The contract uses bearer authentication for portal/staff and a separate worker identity.
 - Explicit commands, not unrestricted status writes: the server validates current state, actor, inputs, and allowed transition atomically. Use 409 for illegal state changes or direct approval over EUR 400 and 403 for a proposer reviewing their own proposal. Other proposed conventions: 400 invalid input, 401 unauthenticated, 403 forbidden action, 404 absent or invisible resource, 409 conflicting concurrent action.
 - Role-specific response views: the owning passenger and eligible Finance alone can receive IBAN. Finance sees APPROVED or paid CLOSED claims only; never attachments, messages or internal notes. Staff claim access is limited according to §2; admin does not read claims. All views omit unauthorized fields; audit entries never contain raw or masked IBAN.
 - Use integer minor currency units (EUR cents) in request/response amounts; document EUR display equivalents. This is a design convention, not a change to FR-22 thresholds.
@@ -51,15 +51,20 @@ R1 implements the mandatory workflows. R2-only operations exercised by the [P4 d
 | reviseDecisionDeadline | POST /claims/{claimId}/decision-deadline | Same-team senior / R2 | seniorOther, seniorDone | FR-23/40/42, BR-12 |
 | suggestCompensation | GET /claims/{claimId}/compensation-suggestion | Authorized team staff / R2 | amount | FR-17/28, BR-07 |
 
-Operation paths and naming are provisional design decisions; additional P6 criteria may require refinement.
+Operation paths and naming are design decisions; OpenAPI is the normative contract for P7.
 
-## 4. Planned files and completion gate
+## 4. Files and completion gate
 
-- [ ] `openapi.yaml` — OpenAPI 3 contract; request/response and error examples per endpoint; schema validation.
-- [ ] Class diagram source and image — domain types, relationships, multiplicities and security/audit boundaries.
-- [ ] Sequence diagram source and image — submit claim with outbox email (FR-10–12/31/33).
-- [ ] Sequence diagram source and image — proposal and independent confirmation/return (FR-24, BR-06).
+- [x] [`openapi.yaml`](openapi.yaml) — OpenAPI 3.0.3 contract, 27 operations, 25 paths, 34 component schemas; 17 request-body examples and 144 response examples.
+- [x] [`class-diagram.puml`](class-diagram.puml) — domain types, relationships, multiplicities and security/audit boundaries.
+- [x] [`sequence-submit.puml`](sequence-submit.puml) — submit claim with outbox email (FR-10–12/31/33).
+- [x] [`sequence-four-eyes.puml`](sequence-four-eyes.puml) — proposal and independent confirmation/return (FR-24, BR-06).
+- [ ] Render and visually inspect all three UML figures.
 - [ ] Verify operation IDs/status codes with P7 (#40), complete coverage against P4 and full elective acceptance criteria.
 - [ ] Peer review via PR referencing #39; only after acceptance create tag `d6`.
+
+## 5. Contract validation
+
+The draft passed structural validation against the OpenAPI 3.0 schema (zero errors) and local checks for unresolved references, unique operation IDs, required path parameters, security scheme references and JSON Schema compatibility of all examples (zero issues). Re-run an OpenAPI 3 validator on the exact final YAML before peer approval. These checks do not execute any HTTP requests.
 
 No bonus implementation is included in this draft.
