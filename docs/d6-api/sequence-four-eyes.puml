@@ -27,7 +27,7 @@ Senior -> API : GET /api/v1/claims/{id}
 API -> Auth : Authorize same-team claim access
 API -> DB : Load staff projection (no IBAN)
 API --> Senior : 200; pending proposal ID, amount, proposer
-Senior -> API : POST /claims/{id}/proposals/{pid}/decision
+Senior -> API : POST /api/v1/claims/{id}/proposals/{pid}/decision
 API -> Auth : Active same-team senior != proposer (BR-06)
 alt same proposer or ineligible reviewer
  Auth --> API : deny

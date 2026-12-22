@@ -1,8 +1,7 @@
 @startuml
 title Claim Management Service - Design class diagram
 skinparam classAttributeIconSize 0
-!pragma layout smetana
-skinparam linetype ortho
+skinparam linetype polyline
 enum ClaimStatus {
  SUBMITTED
  IN_REVIEW
