@@ -1,0 +1,61 @@
+﻿@startuml c4-components
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+
+title Components (C4) - Claim Management Service (Modular Monolith, ADR-0001)
+
+Container(web_app, "Web Application", "SPA / SSR", "Passenger and staff portal")
+Container(worker, "Background Worker", "Async & Cron Worker", "Processes 24h outbox retries and triggers hourly 30-day transitions")
+ContainerDb(db, "PostgreSQL Database", "PostgreSQL (C-03)", "Stores domain tables, encrypted IBAN, ClaimEvent, access logs, and outbox rows")
+System_Ext(ext_systems, "External Systems [IF-02] [R2]", "External API clients")
+System_Ext(flight_data, "Flight Data System [IF-05] [R2]", "Flight metadata API")
+System_Ext(obj_storage, "Object Storage [IF-04] [R2]", "External attachment store")
+
+Container_Boundary(api_service, "Claim Management Service [ADR-0001]") {
+    Component(auth_rbac, "Identity & RBAC Component", "Domain & Security Module", "Authenticates users with hashed passwords (FR-01, NFR-07), manages staff/teams with >= 2 seniors (FR-04), and enforces role/team access (FR-02, FR-03, NFR-09).")
+    Component(policy_guard, "Authorization & Policy Guard", "Security Enforcement Module", "Explicitly enforces RBAC, team ownership, four-eyes separation (proposer != senior confirmer, BR-06, ADR-0003), and Finance/IBAN scope before domain calls (FR-03, NFR-09, ADR-0004).")
+    Component(intake, "Claim Intake & Routing Component", "Domain Module", "Validates claim input, generates CL-YYYY-NNNNN IDs (FR-10, FR-11), and routes to team queues by claim type (FR-12).")
+    Component(workflow, "Review & Lifecycle Workflow Component", "Domain State Machine", "Handles queue ordering/claiming (FR-20, FR-21), 7-state transitions (§5.2, BR-01..BR-05), claim type/amount edits, four-eyes > 400 EUR approvals (FR-24, BR-06, ADR-0003), and single 30-day appeals (FR-13).")
+    Component(messaging, "Messaging Component", "Domain Module", "Handles passenger-staff messages (FR-23) and resumes AWAITING_INFO claims on passenger reply (§5.2).")
+    Component(payments, "Payment & IBAN Isolation Component", "Domain & Crypto Module", "Encrypts & isolates IBAN; Finance sees only APPROVED or paid CLOSED claims with IBAN and no attachments/messages/notes (FR-03, FR-22, NFR-09..10, ADR-0004).")
+    Component(audit_log, "Audit Trail & Access Log Component", "Cross-Cutting Module", "Appends immutable ClaimEvent records (actor, timestamp, state, claim type/amount before/after, proposal/approval, IBAN change event without raw IBAN values) plus staff access logs (FR-60, FR-61, NFR-10, ADR-0004).")
+    Component(outbox_pub, "Notification Outbox Publisher", "Integration Module", "Writes transactional outbox records for passenger and staff emails without blocking requests (FR-31..FR-33, NFR-06, ADR-0002).")
+    Component(r2_adapters, "R2 Integration Adapters [R2]", "Adapter Module", "Handles IF-02 external API (FR-16), IF-04 attachments (FR-14), and IF-05 flight lookup / BR-07 calculation (FR-17, FR-28). Outside R1.")
+}
+
+Rel(web_app, auth_rbac, "Authenticates & manages users/teams", "REST / JSON")
+Rel(web_app, policy_guard, "Authorize & guard requests (RBAC, BR-06, IBAN scope)", "REST / JSON")
+Rel(policy_guard, intake, "Authorized intake call", "In-process")
+Rel(policy_guard, workflow, "Authorized workflow/approval call", "In-process")
+Rel(policy_guard, messaging, "Authorized message call", "In-process")
+Rel(policy_guard, payments, "Authorized Finance/IBAN call", "In-process")
+Rel(policy_guard, audit_log, "Authorized audit read", "In-process")
+
+Rel(worker, workflow, "Triggers hourly 30-day timeout transitions (§5.2)", "REST / JSON (Internal)")
+Rel(ext_systems, r2_adapters, "Submits/reads claims via API key [R2]", "REST / JSON")
+
+Rel(intake, workflow, "Creates SUBMITTED claim", "In-process")
+Rel(messaging, workflow, "Resumes on passenger reply", "In-process")
+Rel(payments, workflow, "Closes claim on payment", "In-process")
+
+Rel(intake, audit_log, "Logs claim creation (actor, timestamp, type/amount)", "In-process")
+Rel(workflow, audit_log, "Logs state, type/amount & proposal changes", "In-process")
+Rel(payments, audit_log, "Logs payment & IBAN change event (no raw IBAN)", "In-process")
+Rel(auth_rbac, audit_log, "Logs staff access & auth/role events (NFR-10, FR-60)", "In-process")
+Rel(policy_guard, audit_log, "Logs allowed & denied staff access / policy checks (NFR-10)", "In-process")
+
+Rel(intake, outbox_pub, "Queues submission email", "In-process")
+Rel(workflow, outbox_pub, "Queues status/appeal email", "In-process")
+Rel(messaging, outbox_pub, "Queues message email", "In-process")
+
+Rel(auth_rbac, db, "Users & teams", "SQL / TLS")
+Rel(intake, db, "Claims", "SQL / TLS")
+Rel(workflow, db, "Claims & proposals", "SQL / TLS")
+Rel(messaging, db, "Messages", "SQL / TLS")
+Rel(payments, db, "Encrypted IBAN & payments", "SQL / TLS")
+Rel(audit_log, db, "ClaimEvent & staff access logs", "SQL / TLS")
+Rel(outbox_pub, db, "Outbox rows", "SQL / TLS")
+Rel(r2_adapters, flight_data, "Fetches flight data [R2]", "REST / JSON")
+Rel(r2_adapters, obj_storage, "Stores attachments [R2]", "HTTPS")
+@enduml
+
