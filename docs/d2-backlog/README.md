@@ -2,7 +2,7 @@
 
 **GitHub Project:** [Flight Claims Management System — Product Backlog & Sprint Planning](https://github.com/users/SaraMiljkovic/projects/4/views/1)  
 **Repository:** [SaraMiljkovic/flight-claims-management-system](https://github.com/SaraMiljkovic/flight-claims-management-system)  
-**Project status:** The board has been created and displays Title, Status, Release, Points and Sprint fields. Four two-week sprint iterations are present. The team has checked the workflow rules. Board configuration is recorded from the previous baseline; current access, field values and iteration settings require direct verification. This refinement (Refs #36) is provisional until P1 issue #35 is accepted.
+**Project status:** The board exists; its live configuration and outstanding checks are recorded in §10. The P2 refinement (Refs #36) is provisional pending acceptance of P1 issue #35.
 
 ## 1. Purpose and source baseline
 
@@ -10,7 +10,7 @@ This document records the Product Backlog for the Flight Claims Management Syste
 
 The official specification remains unchanged. Its 14 initial user stories, original indicative points and release assignments are retained as the baseline. Detailed acceptance criteria below clarify observable behavior using FR, BR and claim-lifecycle rules. Any refinement or proposed decomposition is explicitly identified.
 
-The US-07 dashboard epic is decomposed into five independently estimated child stories. The backlog order, sprint allocation and capacity assumptions were reviewed in [PR #25](https://github.com/SaraMiljkovic/flight-claims-management-system/pull/25#issuecomment-7651820547).
+The US-07 dashboard epic is decomposed into five separately estimated child stories. [PR #25](https://github.com/SaraMiljkovic/flight-claims-management-system/pull/25) is the merged historical P2 baseline, not a pending review or an alternative sprint plan. The sole proposed sprint allocation and velocity forecast for this refinement are in §7 and §7.1.
 
 ## 2. Team roles
 
@@ -46,21 +46,20 @@ All 14 initial stories have been created as GitHub Issues. The issue description
 
 - US-01: 4 criteria — submission, input validation, unique reference/timestamp and routing.
 - US-02: 4 criteria — own claims, claim information, privacy and restricted information.
-- US-03: 6 criteria — queue ordering, claim ownership, single-owner/team restrictions and passenger-reply notification.
+- US-03: 6 criteria — queue ordering, ownership, single-owner/team restrictions, passenger-reply notification, concurrent acquisition and assignment notification.
 - US-04: 3 criteria — passenger email events, non-blocking failure and retry.
 - US-05: 3 criteria — supported uploads, file limits and document permissions.
 - US-06: 6 criteria — business-calendar deadlines, pause/resume, 80% warning, first-response escalation, decision escalation and director notification.
 - US-07: 2 epic-level criteria — required dashboard indicators and director-only access. Detailed metric behavior is in child issues.
 - US-08: 5 criteria — flight-data retrieval, manual fallback, BR-07 calculation, specification boundary examples and override justification.
-- US-09: 7 criteria — request information, return from waiting, approval limits, rejection reasons, valid transitions and closed-claim immutability.
+- US-09: 7 criteria — request information, return from waiting (reply/timeout), approval limits, rejection reasons, valid transitions, closed-claim immutability and claim-type correction.
 - US-10: 5 criteria — staff account/role management, team membership, minimum senior count, role permissions and passenger self-registration.
 - US-11: 3 criteria — successful sign-in, invalid credentials and NFR-07 security.
-- US-12: 7 criteria — proposal, independent same-team reviewer, return with comment, notifications, self-approval prevention and senior-proposer case.
+- US-12: 7 criteria — proposal, independent same-team reviewer, return with comment, notifications, self-approval/amount-change prevention, senior-proposer case and rejection of invalid proposals or review actions.
 - US-13: 7 criteria — eligible and ineligible appeals, independent senior assignment, appeal timestamp and notification, automatic closure and withdrawal handling. SLA deadline recalculation belongs to R2 (FR-40).
-- US-14: 7 criteria — Finance worklist access, IBAN permissions, single payment, duplicate prevention, audit events and immutable history.
+- US-14: 7 criteria — Finance worklist access, IBAN permissions, single payment, duplicate prevention, audit events, immutable history and IBAN correction before payment.
 
 The README requires at least two Given/When/Then acceptance criteria for every story selected for Sprint 1. The stories currently exceed this minimum, subject to team review.
-
 
 ## 4. Dashboard epic decomposition — US-07
 
@@ -120,7 +119,6 @@ Shared lifecycle work also includes WBS 4.8.1 (US-09) and 4.8.2 (US-13); audit a
 
 The [current P1 matrix](../d1-plan/requirements-coverage.md) maps all 18 Must FRs to WBS tasks and stories and lists verification tasks for all 12 R1 NFRs.
 
-
 ## 6. Backlog prioritization and estimation
 
 ### 6.1 Estimation scale
@@ -154,10 +152,9 @@ US-04 follows these foundational stories because notifications depend on claim s
 
 R2 stories follow R1 because they are Should requirements. R3 dashboard metrics follow R1/R2 because they depend on accumulated claim, decision and payment data.
 
-
 ## 7. Sprint and Release plan
 
-**Provisional refinement (Refs #36; depends on #35).** The current P1 baseline schedules 40 weekdays from 9 December 2026 to 2 February 2027, assumes no public holiday exceptions, and records zero-duration acceptance M4 on 3 February. M1: 15 Dec; M2: 23 Dec; M3: 21 Jan. The four iterations below are proposed to align with the P1 calendar, replacing the previous two-day offset. The final board configuration must follow the accepted revised P1.
+**Single provisional planning baseline (Refs #36; depends on #35).** The current P1 baseline schedules 40 weekdays from 9 December 2026 to 2 February 2027, assumes no public holiday exceptions, and records zero-duration acceptance M4 on 3 February. M1: 15 Dec; M2: 23 Dec; M3: 21 Jan. The following iteration allocation supersedes the historical allocation from PR #25 for this refinement only. It must be validated against the accepted revised P1 before the board is updated.
 
 | Iteration | Planned period | Goal / phase | Stories targeted for functional completion | Points |
 |---|---|---|---|---:|
@@ -216,12 +213,9 @@ The following task issues have been created for US-01 (#5):
 
 Tasks #26–#29 exist and reference US-01 (#5). Verify actual GitHub sub-issue links. For estimation, #26–#28 correspond to WBS 4.2.1–4.2.3; #29 is shared authorization/audit work (4.1.3, 4.7.2). The portal task 4.2.4 and verification/review are included in the reference estimate above; no additional issue or effort is claimed as already approved.
 
-### 7.4 Release-to-sprint consistency
+### 7.4 Scope exclusions
 
-- Sprint 0–3 together cover all 10 R1 Must stories and their 40 SP; Sprint 0 has no functional stories.
-- R2 stories US-05, US-06 and US-08 remain outside the R1 sprint plan.
-- R3 dashboard work remains outside R1 and is represented by the US-07 child stories.
-- Sprint 3 includes remaining implementation through M3, then integration, regression verification and rollout. M4 is the acceptance milestone after the iteration. Revalidate after #35.
+R2 stories US-05, US-06 and US-08 and the five R3 dashboard child stories remain outside the R1 sprint plan above.
 
 ## 8. Definition of Ready (DoR)
 
@@ -270,14 +264,11 @@ The [final delivery criteria](../d1-plan/specification-review.md#final-delivery-
 
 **Coursework limitation:** The assignment deliverables are primarily design documents. The DoD above describes the planned system's completion standard; it must not be presented as evidence that implementation, automated tests, coverage checks or CI have actually been executed.
 
-**Status:** Proposed refined baseline for Team 88. Team confirmation and formal PR approval remain pending.
-
-
 ## 10. GitHub Project setup and remaining configuration
 
-[GitHub Project](https://github.com/users/SaraMiljkovic/projects/4/views/1). The previous baseline records the existing fields, four iterations and workflow rules. Current live Project settings were not independently verified in this refinement.
+[GitHub Project](https://github.com/users/SaraMiljkovic/projects/4/views/1). The historical baseline records Title, Status, Release, Points and Sprint fields, four two-week iterations and workflow rules. Current live Project settings were not independently verified in this refinement.
 
-After #35 is accepted, reconcile iteration dates/names, Sprint Goal and story assignments with §7; remove the parent epic #11 Points value while retaining the original estimate in its description; verify child points, sub-issue links #19–#23 and #26–#29, statuses, privacy, repository linkage and access. Update stale issue-body sprint and estimation metadata only after team confirmation. Verify workflows Item added → Backlog, Item closed → Done, and PR merged disabled. The repository must be private before submission. Seven issue descriptions have been refined as documented in §12. Live Project configuration remains pending verification and alignment with #35.
+After #35 is accepted, reconcile iteration dates/names, Sprint Goal and story assignments with §7; remove the parent epic #11 Points value while retaining the original estimate in its description; verify child points, sub-issue links #19–#23 and #26–#29, statuses, privacy, repository linkage and access. Update stale issue-body sprint and estimation metadata only after team confirmation. Verify workflows Item added → Backlog, Item closed → Done, and PR merged disabled. The repository must be private before submission. Seven issue descriptions have been refined as documented in §12.
 
 ## 11. P2 checklist
 
@@ -285,6 +276,7 @@ After #35 is accepted, reconcile iteration dates/names, Sprint Goal and story as
 - [x] Original P2 PR #25 merged and issue #24 closed; existing annotated tag `d2` verified. Preserve the tag unchanged.
 - [x] Reference story, provisional capacity calculation, epic counting rule, INVEST dependency and DoR/DoD documented.
 - [x] Proposed sprint map and Sprint 1 acceptance criteria documented against the current P1 baseline.
+- [ ] Verify all original stories and mappings against the full Requirements v1.5 specification.
 - [ ] Validate against the accepted revised P1 (#35), including calendar, milestones, resource loads and the 4.8.2 duration discrepancy.
 - [ ] Confirm estimates and sprint plan with the team; reconcile issue descriptions and Project fields.
 - [ ] Verify actual sub-issue relationships, Sprint Goal, Project workflows, privacy and access. Confirm repository is private before submission.
