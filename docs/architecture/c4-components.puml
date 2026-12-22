@@ -42,7 +42,7 @@ Rel(intake, audit_log, "Logs claim creation (actor, timestamp, type/amount)", "I
 Rel(workflow, audit_log, "Logs state, type/amount & proposal changes", "In-process")
 Rel(payments, audit_log, "Logs payment & IBAN change event (no raw IBAN)", "In-process")
 Rel(auth_rbac, audit_log, "Logs staff access & auth/role events (NFR-10, FR-60)", "In-process")
-Rel(policy_guard, audit_log, "Logs denied access / policy checks (NFR-10)", "In-process")
+Rel(policy_guard, audit_log, "Logs allowed & denied staff access / policy checks (NFR-10)", "In-process")
 
 Rel(intake, outbox_pub, "Queues submission email", "In-process")
 Rel(workflow, outbox_pub, "Queues status/appeal email", "In-process")
@@ -58,3 +58,4 @@ Rel(outbox_pub, db, "Outbox rows", "SQL / TLS")
 Rel(r2_adapters, flight_data, "Fetches flight data [R2]", "REST / JSON")
 Rel(r2_adapters, obj_storage, "Stores attachments [R2]", "HTTPS")
 @enduml
+
