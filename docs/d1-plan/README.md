@@ -50,8 +50,11 @@ For high-risk and uncertain tasks identified in `wbs.md` (§7), expected duratio
 | **4.4.2** | Enforce a different senior reviewer from the same team (`BR-06`) | 2 | 3 | 5 | 3.17 | **3 days** |
 | **4.4.3** | Implement proposal confirmation and return with mandatory comment | 1 | 2 | 3 | 2.00 | **2 days** |
 | **4.5.3** | Implement non-blocking email delivery and retry handling (`NFR-06`) | 1 | 2 | 4 | 2.17 | **2 days** |
-| **4.8.2** | Implement automatic rejection closure and appeal closure rules | 1 | 2 | 3 | 2.00 | **2 days** |
+| **4.8.2** | Implement automatic rejection closure and appeal closure rules | 1 | 2 | 3 | 2.00 | **1 day** (baseline reconciled; see note below) |
 
+
+
+> **Rounding & 4.8.2 reconciliation note:** Unless noted otherwise, PERT expected values use standard half-up rounding to whole working days. For **4.8.2**, the saved `R1 Baseline` in `flight-claims-r1.gan` records `duration="1"` on `2027-01-20`, so the planned baseline duration is reconciled to **1 day** while keeping the PERT calculation (`O=1, M=2, P=3, E=2.00`) visible for traceability (Refs #35).
 ---
 
 ## 5. Schedule Summary, Critical Path & Milestones
