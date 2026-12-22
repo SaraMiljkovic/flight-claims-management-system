@@ -1,15 +1,15 @@
-# P6 — Claims REST API (review draft)
+# P6 — Claims REST API (design specification)
 
 Team 88 · Flight Claims Management System  
 Tracking issue: [#39](https://github.com/SaraMiljkovic/flight-claims-management-system/issues/39)
 
-**Status:** In progress. Based on Flight Claims Requirements v1.5 (§§2, 4–8, 11), merged P3 architecture and merged P4 BPMN. Acceptance criteria checked against the assignment README (21 December 2026), Helpdesk §11.2 and the Flight Claims-specific §11.
+**Status:** Ready for peer review; not yet approved or tagged. Based on Flight Claims Requirements v1.5 (§§2, 4–8, 11), merged P3 architecture and merged P4 BPMN. Acceptance criteria checked against the assignment README (21 December 2026), Helpdesk §11.2 and the Flight Claims-specific §11.
 
 ## 1. Scope and design boundary
 
-Document the REST/JSON API of the central Claim Management Service defined by [P3](../architecture/README.md), for use by the passenger/staff web application and authorized Background Worker. Authentication, role and object-level authorization, transactional claim changes, immutable audit records, and outbox notifications follow [ADRs 0001–0004](../adr/README.md). User-facing requests use HTTPS; worker operations use an authenticated, internal-only service identity. This is a specification, not a running implementation or a claim that tests have passed.
+Defines the REST/JSON API of the central Claim Management Service defined by [P3](../architecture/README.md), for use by the passenger/staff web application and authorized Background Worker. Authentication, role and object-level authorization, transactional claim changes, immutable audit records, and outbox notifications follow [ADRs 0001–0004](../adr/README.md). User-facing requests use HTTPS; worker operations use an authenticated, internal-only service identity. This is a specification, not a running implementation or a claim that tests have passed.
 
-R1 implements the mandatory workflows. R2-only operations exercised by the [P4 design](../d4-bpmn/README.md) (senior assignment/reassignment, escalation and flight-data/compensation suggestions) must be labeled R2 and must not silently expand R1. The IF-02 external-system integration (FR-16) is distinct from this internal portal/staff API and not enabled in R1. The Director receives escalation notifications and does not perform claim state transitions.
+The R1 contract specifies the mandatory workflows. R2-only operations exercised by the [P4 design](../d4-bpmn/README.md) (senior assignment/reassignment, escalation and flight-data/compensation suggestions) must be labeled R2 and must not silently expand R1. The IF-02 external-system integration (FR-16) is distinct from this internal portal/staff API and not enabled in R1. The Director receives escalation notifications and does not perform claim state transitions.
 
 ## 2. Proposed API contract conventions
 
@@ -61,9 +61,9 @@ Operation paths and naming are design decisions; OpenAPI is the normative contra
 - [x] [`class-diagram.puml`](class-diagram.puml) — domain types, relationships, multiplicities and security/audit boundaries.
 - [x] [`sequence-submit.puml`](sequence-submit.puml) — submit claim with outbox email (FR-10–12/31/33).
 - [x] [`sequence-four-eyes.puml`](sequence-four-eyes.puml) — proposal and independent confirmation/return (FR-24, BR-06).
-- [ ] Render and visually inspect all three UML figures.
+- [x] Generated and visually inspected all three SVG exports: [class diagram](class-diagram.svg), [submission and email](sequence-submit.svg), [four-eyes approval](sequence-four-eyes.svg). Re-rendered committed sources successfully with PlantUML.
 - [x] [Acceptance and traceability review](acceptance-review.md): all §5.2 transitions, P4 paths and Must requirements mapped to operations.
-- [ ] P7 owner independently checks written tests against the P6 contract (#40); no P7 deliverable is included here.
+- [ ] Independent P7 follow-up (#40): its owner checks written tests against the reviewed P6 contract. This is not a prerequisite to opening the P6 PR; no P7 deliverable is included here.
 - [ ] Peer review via PR referencing #39; only after acceptance create tag `d6`.
 
 ## 5. Contract validation
@@ -84,6 +84,18 @@ The editable PlantUML sources are included. From this directory, with Java and P
 plantuml -tsvg class-diagram.puml sequence-submit.puml sequence-four-eyes.puml
 ```
 
-Alternatively, substitute `java -jar /path/to/plantuml.jar` for `plantuml`. The class diagram selects the internal Smetana layout so a separate Graphviz installation is not required. Inspect all three exported SVGs before final review. The local renderer download was blocked; no native UML render or graphical validation is claimed yet.
+Alternatively, substitute `java -jar /path/to/plantuml.jar` for `plantuml`. The class diagram uses the default Graphviz layout with polyline edges. The exports below were generated with PlantUML, and the sources were re-rendered and visually inspected. Use SVG zoom for the dense class relationships.
 
-No bonus implementation is included in this draft.
+### Class diagram
+
+![Claim Management Service design class diagram](class-diagram.svg)
+
+### Sequence — claim submission and asynchronous email
+
+![Claim submission and asynchronous email](sequence-submit.svg)
+
+### Sequence — independent approval above EUR 400
+
+![Independent second approval above EUR 400](sequence-four-eyes.svg)
+
+No bonus implementation is included.

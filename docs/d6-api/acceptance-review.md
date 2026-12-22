@@ -11,7 +11,7 @@ Team 88 | Requirements v1.5 §11, Helpdesk §11.2, assignment README (21 Decembe
 | Separate approval proposal and independent confirmation/return | createApprovalProposal, decideApprovalProposal; pending proposal discoverable from authorized staff detail, senior review inbox via listClaims. |
 | 409 for forbidden transition or valid direct amount above EUR 400 | approveClaim, takeClaim, requestInformation, appealClaim, registerPayment and other mutation commands; explicit transition guards. |
 | 403 for proposer confirming own proposal | decideApprovalProposal, SELF_REVIEW_FORBIDDEN; same-team active independent senior also required for return. |
-| UML class diagram and at least two sequences | Three editable .puml sources; export and visual review pending. |
+| UML class diagram and at least two sequences | Three editable .puml sources and matching SVG exports; re-rendered committed sources and visually inspected all three. |
 | P4 state-changing tasks correspond to operations | Matrix below. |
 | Implementation optional | No running system or deployed API is claimed. |
 
@@ -41,7 +41,7 @@ Team 88 | Requirements v1.5 §11, Helpdesk §11.2, assignment README (21 Decembe
 | FR-01 | signIn |
 | FR-02 | Per-operation RBAC, same-team/owner checks; createStaff/updateStaff |
 | FR-03 | listClaims, getClaim, getClaimHistory; field-scoped Finance/Passenger/Staff views |
-| FR-04 | registerPassenger, createStaff, updateStaff; least two active seniors per team |
+| FR-04 | registerPassenger, createStaff, updateStaff; at least two active seniors per team |
 | FR-10 | submitClaim |
 | FR-11 | submitClaim; server ID and timestamp |
 | FR-12 | submitClaim, correctClaimType |
