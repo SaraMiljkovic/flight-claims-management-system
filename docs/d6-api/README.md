@@ -42,7 +42,7 @@ R1 implements the mandatory workflows. R2-only operations exercised by the [P4 d
 | createApprovalProposal | POST /claims/{claimId}/proposals | Assigned owner / R1 | threshold, propose | FR-24/32, BR-06 |
 | decideApprovalProposal | POST /claims/{claimId}/proposals/{proposalId}/decision | Independent active same-team senior / R1 | confirm, confirmChoice, return, approve | FR-24/32, BR-06 |
 | rejectClaim | POST /claims/{claimId}/reject | Assigned owner / R1 | reject | FR-22/31, §5.2 |
-| listRejectionReasons | GET /claims/rejection-reasons | Handler/senior / R1 | Supporting capability | FR-22 |
+| listRejectionReasons | GET /rejection-reasons | Handler/senior / R1 | Supporting capability | FR-22 |
 | appealClaim | POST /claims/{claimId}/appeals | Owning passenger / R1 | appeal, appealAssign | FR-13/32, §5.2 |
 | correctClaimType | PATCH /claims/{claimId}/type | Authorized owner/senior / R1; cross-team reassignment during review R2 | preType, preRoute, typeChange, seniorOther | BR-05, FR-12/26 |
 | correctIban | PATCH /claims/{claimId}/iban | Owning passenger / R1 | Supporting action, guard §5.2 | FR-03/60, NFR-09 |
