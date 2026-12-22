@@ -1,6 +1,7 @@
 @startuml
 title Claim Management Service - Design class diagram
 skinparam classAttributeIconSize 0
+!pragma layout smetana
 skinparam linetype ortho
 enum ClaimStatus {
  SUBMITTED
@@ -16,6 +17,19 @@ enum ClaimType {
  CANCELLATION
  DENIED_BOARDING
  BAGGAGE
+}
+enum Role {
+ PASSENGER
+ HANDLER
+ SENIOR
+ FINANCE
+ DIRECTOR
+ ADMIN
+}
+enum ProposalStatus {
+ PENDING
+ CONFIRMED
+ RETURNED
 }
 class User {
  +id: UUID
@@ -34,6 +48,12 @@ class Team {
 class Flight {
  +flightNumber: String
  +flightDate: Date
+ +departureAirport: String [R2]
+ +arrivalAirport: String [R2]
+ +scheduledArrival: DateTime [R2]
+ +actualArrival: DateTime [R2]
+ +causeCode: String [R2]
+ +source: String [R2]
  +distanceKm: Integer [R2]
  +arrivalDelayMinutes: Integer [R2]
  +intraEU: Boolean [R2]
@@ -50,6 +70,7 @@ class Claim {
  +submittedAt: DateTime
  +updatedAt: DateTime
  +approvedAmountCents: Integer [0..1]
+ +withdrawalRequested: Boolean
  +appealUsed: Boolean
  +informationDeadlineAt: DateTime [0..1]
  +appealDeadlineAt: DateTime [0..1]
@@ -129,6 +150,9 @@ Claim "0..*" --> "1" User : passenger
 Claim "0..*" --> "0..1" User : owner
 Claim "0..*" --> "1" Team : routed team
 Claim "0..*" --> "1" Flight
+Claim "0..*" --> "0..1" Claim : previous closed claim
+User --> Role
+ApprovalProposal --> ProposalStatus
 Claim --> ClaimStatus
 Claim --> ClaimType
 Claim "1" *-- "0..*" ApprovalProposal

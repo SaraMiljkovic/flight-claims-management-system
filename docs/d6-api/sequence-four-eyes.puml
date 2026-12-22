@@ -6,31 +6,47 @@ participant "Claims API" as API
 participant "Authorization & Policy Guard" as Auth
 participant "Lifecycle Workflow" as Workflow
 database PostgreSQL as DB
-Owner -> API : POST /claims/{id}/proposals {amountCents:60000}
+Owner -> API : POST /api/v1/claims/{id}/proposals {amountCents:60000}
 API -> Auth : Check owner, role, team
-API -> Workflow : Validate IN_REVIEW, amount >400 EUR, type cap
-Workflow -> DB : atomic proposal + actor + PENDING_APPROVAL
-Workflow -> DB : append audit and notification outbox; commit
-Workflow --> API : pending proposal
-API --> Owner : 201 Created
+alt unauthorized requester
+ Auth --> API : deny
+ API --> Owner : 403 (or 404 if invisible)
+else authorized owner
+ API -> Workflow : Validate IN_REVIEW, amount >400 EUR, type cap
+ alt invalid input or invalid transition
+  Workflow --> API : 400 or 409
+  API --> Owner : Error
+ else valid proposal
+  Workflow -> DB : begin; atomic proposal + actor + PENDING_APPROVAL
+  Workflow -> DB : append audit and notification outbox; commit
+  Workflow --> API : pending proposal
+  API --> Owner : 201 Created
+ end
+end
+Senior -> API : GET /api/v1/claims/{id}
+API -> Auth : Authorize same-team claim access
+API -> DB : Load staff projection (no IBAN)
+API --> Senior : 200; pending proposal ID, amount, proposer
 Senior -> API : POST /claims/{id}/proposals/{pid}/decision
 API -> Auth : Active same-team senior != proposer (BR-06)
-alt proposer or ineligible reviewer
+alt same proposer or ineligible reviewer
  Auth --> API : deny
- API --> Senior : 403 Forbidden
+ API --> Senior : 403 Forbidden (404 if invisible)
 else authorized reviewer
  API -> Workflow : validate pending proposal and current state
  alt stale / duplicate / invalid state
   Workflow --> API : conflict
   API --> Senior : 409 Conflict
  else CONFIRM and no withdrawal
-  Workflow -> DB : atomic decision actor/time + APPROVED + lock amount
+  Workflow -> DB : begin; atomic decision actor/time + APPROVED + lock amount
   Workflow -> DB : audit + outbox; commit
   API --> Senior : 200 APPROVED
  else RETURN with mandatory comment
-  Workflow -> DB : atomic return + cancel proposal + IN_REVIEW
+  Workflow -> DB : begin; atomic return + cancel proposal + IN_REVIEW
   Workflow -> DB : audit + outbox; commit
   API --> Senior : 200 IN_REVIEW, same owner
+ else confirmation blocked by withdrawal
+  API --> Senior : 409 Conflict
  else invalid return input
   API --> Senior : 400 Validation error
  end

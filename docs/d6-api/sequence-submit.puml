@@ -9,16 +9,18 @@ database PostgreSQL as DB
 participant "Background Worker" as Worker
 participant "Corporate SMTP (IF-01)" as SMTP
 Passenger -> Web : Submit booking, flight, type, beneficiary/IBAN
-Web -> API : POST /claims (submitClaim)
+Web -> API : POST /api/v1/claims (submitClaim)
 API -> Auth : Authenticate, require passenger
 alt unauthenticated or forbidden
  Auth --> API : 401 or 403
  API --> Web : Error (no sensitive values)
+ Web --> Passenger : Error
 else authorized
  API -> Intake : Validate PNR, non-future date, IBAN, route
  alt invalid input
   Intake --> API : 400 VALIDATION_ERROR
   API --> Web : Validation error
+  Web --> Passenger : Validation feedback
  else valid
   Intake -> DB : begin transaction
   Intake -> DB : insert SUBMITTED + ID + timestamp + routed team

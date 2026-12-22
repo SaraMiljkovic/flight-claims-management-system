@@ -1,9 +1,9 @@
 openapi: 3.0.3
 info:
   title: Flight Claims — Claim Management Service API
-  version: 0.1.0
-  description: Design contract, Team 88; Requirements v1.5, P3 ADRs and P4 BPMN. R1 and separately marked R2 operations. No
-    live endpoint or implementation is claimed. Examples are synthetic. IF-02 external API is a separate R2 integration.
+  version: 0.2.0
+  description: Design contract, Team 88; Requirements v1.5, P3 ADRs and P4 BPMN. R1 and selected R2 operations required for
+    P4. No live endpoint or implementation is claimed. Examples are synthetic. IF-02 external API is a separate R2 integration.
 servers:
 - url: https://claims.example.test/api/v1
   description: Illustrative HTTPS base URL, not deployed
@@ -413,7 +413,11 @@ paths:
 
 
         Release: R1. Authorized actor(s): PASSENGER,HANDLER,SENIOR,FINANCE,DIRECTOR. Requirements: FR-03,FR-13,NFR-09. Error
-        responses have no protected data.'
+        responses have no protected data.
+
+
+        The optional pendingApprovalOnly=true filter supplies the independent senior review inbox (R1); it cannot expand team
+        scope.'
       tags:
       - R1 claims
       x-release: R1
@@ -491,6 +495,15 @@ paths:
           maximum: 100
           default: 20
         example: 20
+      - name: pendingApprovalOnly
+        in: query
+        required: false
+        description: 'R1 senior review inbox: true limits own-team results to PENDING_APPROVAL. Only SENIOR can use true;
+          other roles get 403. General search/filtering is R2.'
+        schema:
+          type: boolean
+          default: false
+        example: true
   /claims/{claimId}:
     get:
       operationId: getClaim
@@ -501,7 +514,12 @@ paths:
 
 
         Release: R1. Authorized actor(s): PASSENGER,HANDLER,SENIOR,FINANCE,DIRECTOR. Requirements: FR-03,FR-13,NFR-09,NFR-10.
-        Error responses have no protected data.'
+        Error responses have no protected data.
+
+
+        Staff detail includes pendingProposal when PENDING_APPROVAL (proposal ID, amount, proposer), distinct from approvedAmountCents.
+        Director can inspect claim and history but cannot act or access messages. Finance schema accepts only APPROVED or
+        paid CLOSED.'
       tags:
       - R1 claims
       x-release: R1
@@ -525,20 +543,83 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ClaimView'
-              example:
-                view: PASSENGER
-                id: CL-2027-00042
-                type: DELAY
-                status: SUBMITTED
-                submittedAt: '2027-01-05T10:00:00+02:00'
-                updatedAt: '2027-01-05T10:00:00+02:00'
-                approvedAmountCents: null
-                pnr: ABC123
-                flightNumber: EX100
-                flightDate: '2027-01-04'
-                description: Example flight delay
-                beneficiaryName: Example Passenger
-                iban: GR1601101250000000012300695
+              examples:
+                ownPassenger:
+                  value:
+                    view: PASSENGER
+                    id: CL-2027-00042
+                    type: DELAY
+                    status: SUBMITTED
+                    submittedAt: '2027-01-05T10:00:00+02:00'
+                    updatedAt: '2027-01-05T10:00:00+02:00'
+                    approvedAmountCents: null
+                    pnr: ABC123
+                    flightNumber: EX100
+                    flightDate: '2027-01-04'
+                    description: Example flight delay
+                    beneficiaryName: Example Passenger
+                    iban: GR1601101250000000012300695
+                staffPendingProposal:
+                  value:
+                    id: CL-2027-00042
+                    type: DELAY
+                    status: PENDING_APPROVAL
+                    submittedAt: '2027-01-05T10:00:00+02:00'
+                    updatedAt: '2027-01-05T10:00:00+02:00'
+                    approvedAmountCents: null
+                    view: STAFF
+                    pnr: ABC123
+                    flightNumber: EX100
+                    flightDate: '2027-01-04'
+                    description: Example flight delay
+                    teamId: delays
+                    ownerId: handler-1
+                    pendingProposal:
+                      id: proposal-1
+                      claimId: CL-2027-00042
+                      amountCents: 60000
+                      proposedById: handler-1
+                      status: PENDING
+                      decidedById: null
+                      createdAt: '2027-01-05T10:00:00+02:00'
+                financeApproved:
+                  value:
+                    id: CL-2027-00042
+                    type: DELAY
+                    status: APPROVED
+                    submittedAt: '2027-01-05T10:00:00+02:00'
+                    updatedAt: '2027-01-05T10:00:00+02:00'
+                    approvedAmountCents: 60000
+                    view: FINANCE
+                    beneficiaryName: Example Passenger
+                    iban: GR1601101250000000012300695
+                    paymentRecorded: false
+                    approvalProposalId: proposal-1
+                    proposedById: handler-1
+                    confirmedById: senior-2
+                financePaidClosed:
+                  value:
+                    id: CL-2027-00042
+                    type: DELAY
+                    status: CLOSED
+                    submittedAt: '2027-01-05T10:00:00+02:00'
+                    updatedAt: '2027-01-05T10:00:00+02:00'
+                    approvedAmountCents: 60000
+                    view: FINANCE
+                    beneficiaryName: Example Passenger
+                    iban: GR1601101250000000012300695
+                    paymentRecorded: true
+                    approvalProposalId: proposal-1
+                    proposedById: handler-1
+                    confirmedById: senior-2
+                    payment: &id001
+                      paymentId: payment-1
+                      claimId: CL-2027-00042
+                      amountCents: 60000
+                      executionDate: '2027-01-05'
+                      transactionReference: DEMO-123
+                      recordedById: finance-1
+                      status: CLOSED
         '400':
           description: Invalid or missing input
           content:
@@ -595,7 +676,11 @@ paths:
         in R2 by remaining deadline. No IBAN.
 
 
-        Release: R1. Authorized actor(s): HANDLER,SENIOR. Requirements: FR-20,BR-04. Error responses have no protected data.'
+        Release: R1. Authorized actor(s): HANDLER,SENIOR. Requirements: FR-20,BR-04. Error responses have no protected data.
+
+
+        Queue is the unassigned SUBMITTED work queue. Senior review of pending proposals uses listClaims with pendingApprovalOnly=true
+        and getClaim (same-team object checks).'
       tags:
       - R1 claims
       x-release: R1
@@ -984,7 +1069,11 @@ paths:
 
 
         Release: R1. Authorized actor(s): PASSENGER,HANDLER,SENIOR. Requirements: FR-23,FR-31,FR-32,BR-02. Error responses
-        have no protected data.'
+        have no protected data.
+
+
+        Only the owning passenger may set withdrawalRequested=true; staff cannot set it. Messages containing IBAN must not
+        enter audit old/new values.'
       tags:
       - R1 claims
       x-release: R1
@@ -1175,7 +1264,11 @@ paths:
 
 
         Release: R1. Authorized actor(s): HANDLER,SENIOR. Requirements: FR-22,BR-06,FR-31,FR-60. Error responses have no protected
-        data.'
+        data.
+
+
+        For approval requests above EUR 400, invalid type-cap amount returns 400, otherwise direct approval returns 409. Type
+        cap validation is independent of the R2 suggested amount.'
       tags:
       - R1 claims
       x-release: R1
@@ -1386,7 +1479,11 @@ paths:
 
 
         Release: R1. Authorized actor(s): SENIOR. Requirements: FR-04,FR-24,FR-32,BR-06,FR-60. Error responses have no protected
-        data.'
+        data.
+
+
+        Only RETURN requires a nonblank comment. CONFIRM while withdrawal is recorded is 409; a reviewer cannot change amount.
+        A client obtains the pending proposal ID in getClaim.'
       tags:
       - R1 claims
       x-release: R1
@@ -1407,14 +1504,25 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ClaimReceipt'
-              example:
-                id: CL-2027-00042
-                type: DELAY
-                status: APPROVED
-                submittedAt: '2027-01-05T10:00:00+02:00'
-                updatedAt: '2027-01-05T10:00:00+02:00'
-                approvedAmountCents: 60000
-                teamId: delays
+              examples:
+                confirmed:
+                  value:
+                    id: CL-2027-00042
+                    type: DELAY
+                    status: APPROVED
+                    submittedAt: '2027-01-05T10:00:00+02:00'
+                    updatedAt: '2027-01-05T10:00:00+02:00'
+                    approvedAmountCents: 60000
+                    teamId: delays
+                returned:
+                  value:
+                    id: CL-2027-00042
+                    type: DELAY
+                    status: IN_REVIEW
+                    submittedAt: '2027-01-05T10:00:00+02:00'
+                    updatedAt: '2027-01-05T10:00:00+02:00'
+                    approvedAmountCents: null
+                    teamId: delays
         '400':
           description: Invalid or missing input
           content:
@@ -1486,8 +1594,14 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/ProposalDecision'
-            example:
-              decision: CONFIRM
+            examples:
+              confirm:
+                value:
+                  decision: CONFIRM
+              return:
+                value:
+                  decision: RETURN
+                  comment: Please verify flight evidence.
   /claims/{claimId}/reject:
     post:
       operationId: rejectClaim
@@ -1995,14 +2109,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Payment'
-              example:
-                paymentId: payment-1
-                claimId: CL-2027-00042
-                amountCents: 60000
-                executionDate: '2027-01-05'
-                transactionReference: DEMO-123
-                recordedById: finance-1
-                status: CLOSED
+              example: *id001
         '400':
           description: Invalid or missing input
           content:
@@ -2954,6 +3061,8 @@ components:
         ownerId:
           type: string
           nullable: true
+        pendingProposal:
+          $ref: '#/components/schemas/Proposal'
       required:
       - view
       - id
@@ -2968,6 +3077,8 @@ components:
       - description
       - teamId
       - ownerId
+      description: For handler/senior in team or Director. Pending proposal is present only while PENDING_APPROVAL; only active
+        independent same-team senior can decide.
     FinanceView:
       type: object
       additionalProperties: false
@@ -2989,12 +3100,7 @@ components:
         status:
           type: string
           enum:
-          - SUBMITTED
-          - IN_REVIEW
-          - AWAITING_INFO
-          - PENDING_APPROVAL
           - APPROVED
-          - REJECTED
           - CLOSED
         submittedAt:
           type: string
@@ -3007,7 +3113,6 @@ components:
           minimum: 1
           maximum: 150000
           description: EUR cents; type-specific limit enforced by server (FR-22).
-          nullable: true
         beneficiaryName:
           type: string
           minLength: 1
@@ -3043,6 +3148,30 @@ components:
       - approvalProposalId
       - proposedById
       - confirmedById
+      oneOf:
+      - properties:
+          status:
+            type: string
+            enum:
+            - APPROVED
+          paymentRecorded:
+            type: boolean
+            enum:
+            - false
+        not:
+          required:
+          - payment
+      - properties:
+          status:
+            type: string
+            enum:
+            - CLOSED
+          paymentRecorded:
+            type: boolean
+            enum:
+            - true
+        required:
+        - payment
     ClaimView:
       oneOf:
       - $ref: '#/components/schemas/PassengerView'
@@ -3072,12 +3201,6 @@ components:
           type: string
           enum:
           - SUBMITTED
-          - IN_REVIEW
-          - AWAITING_INFO
-          - PENDING_APPROVAL
-          - APPROVED
-          - REJECTED
-          - CLOSED
         submittedAt:
           type: string
           format: date-time
@@ -3196,7 +3319,7 @@ components:
           pattern: ^CL-[0-9]{4}-[0-9]{5,}$
         amountCents:
           type: integer
-          minimum: 1
+          minimum: 40001
           maximum: 150000
           description: EUR cents; type-specific limit enforced by server (FR-22).
         proposedById:
@@ -3214,6 +3337,13 @@ components:
         createdAt:
           type: string
           format: date-time
+        decidedAt:
+          type: string
+          format: date-time
+          nullable: true
+        comment:
+          type: string
+          nullable: true
       required:
       - id
       - claimId

@@ -1,9 +1,9 @@
-# P6 — Claims REST API (design draft)
+# P6 — Claims REST API (review draft)
 
 Team 88 · Flight Claims Management System  
 Tracking issue: [#39](https://github.com/SaraMiljkovic/flight-claims-management-system/issues/39)
 
-**Status:** In progress. Based on Flight Claims Requirements v1.5 (§§2, 4–8, 11), assignment README (10 December 2026), merged P3 architecture and merged P4 BPMN. Acceptance criteria checked against the assignment README (21 December 2026), Helpdesk §11.2 and the Flight Claims-specific §11.
+**Status:** In progress. Based on Flight Claims Requirements v1.5 (§§2, 4–8, 11), merged P3 architecture and merged P4 BPMN. Acceptance criteria checked against the assignment README (21 December 2026), Helpdesk §11.2 and the Flight Claims-specific §11.
 
 ## 1. Scope and design boundary
 
@@ -21,13 +21,14 @@ R1 implements the mandatory workflows. R2-only operations exercised by the [P4 d
 - Server-generated identifier, timestamps, state, assignment and recorded proposal/payment fields cannot be overridden by client input. State changes, audit records and outbox records must commit atomically. Worker sends email independently with retries up to 24 hours.
 - 30-day timers are calendar days and checked at least hourly. R2 SLA clocks use business time (Europe/Athens, Monday–Friday 09:00–17:00, official Greek holidays excluded), pause in AWAITING_INFO, and continue in PENDING_APPROVAL.
 
-## 3. Provisional operation catalogue and P4 mapping
+## 3. Operation catalogue and P4 mapping
 
 | Operation ID | Method and path (under /api/v1) | Actor / release | BPMN ID(s) | Requirements |
 |---|---|---|---|---|
 | registerPassenger | POST /auth/register | Public / R1 | Supporting capability | FR-04 |
 | signIn | POST /auth/login | Public / R1 | Supporting capability | FR-01, NFR-07 |
-| manageStaff | POST /staff; PATCH /staff/{userId} (separate operation IDs in OpenAPI) | Admin / R1 | Supporting capability | FR-02, FR-04 |
+| createStaff | POST /staff | Admin / R1 | Supporting capability | FR-02, FR-04 |
+| updateStaff | PATCH /staff/{userId} | Admin / R1 | Supporting capability | FR-02, FR-04 |
 | submitClaim | POST /claims | Passenger / R1 | submit, register | FR-10–12, FR-31 |
 | listClaims | GET /claims | Authorized §2 roles / R1 | Supporting capability | FR-03, FR-13 |
 | getClaim | GET /claims/{claimId} | Authorized §2 roles / R1 | Supporting capability | FR-03, FR-13 |
@@ -41,6 +42,7 @@ R1 implements the mandatory workflows. R2-only operations exercised by the [P4 d
 | createApprovalProposal | POST /claims/{claimId}/proposals | Assigned owner / R1 | threshold, propose | FR-24/32, BR-06 |
 | decideApprovalProposal | POST /claims/{claimId}/proposals/{proposalId}/decision | Independent active same-team senior / R1 | confirm, confirmChoice, return, approve | FR-24/32, BR-06 |
 | rejectClaim | POST /claims/{claimId}/reject | Assigned owner / R1 | reject | FR-22/31, §5.2 |
+| listRejectionReasons | GET /claims/rejection-reasons | Handler/senior / R1 | Supporting capability | FR-22 |
 | appealClaim | POST /claims/{claimId}/appeals | Owning passenger / R1 | appeal, appealAssign | FR-13/32, §5.2 |
 | correctClaimType | PATCH /claims/{claimId}/type | Authorized owner/senior / R1; cross-team reassignment during review R2 | preType, preRoute, typeChange, seniorOther | BR-05, FR-12/26 |
 | correctIban | PATCH /claims/{claimId}/iban | Owning passenger / R1 | Supporting action, guard §5.2 | FR-03/60, NFR-09 |
@@ -55,16 +57,33 @@ Operation paths and naming are design decisions; OpenAPI is the normative contra
 
 ## 4. Files and completion gate
 
-- [x] [`openapi.yaml`](openapi.yaml) — OpenAPI 3.0.3 contract, 27 operations, 25 paths, 34 component schemas; 17 request-body examples and 144 response examples.
+- [x] [`openapi.yaml`](openapi.yaml) — OpenAPI 3.0.3 contract, 27 operations, 25 paths, 34 component schemas; 17 request-body media sections and 144 response media sections, each with examples (18 individual request examples and 148 individual response examples).
 - [x] [`class-diagram.puml`](class-diagram.puml) — domain types, relationships, multiplicities and security/audit boundaries.
 - [x] [`sequence-submit.puml`](sequence-submit.puml) — submit claim with outbox email (FR-10–12/31/33).
 - [x] [`sequence-four-eyes.puml`](sequence-four-eyes.puml) — proposal and independent confirmation/return (FR-24, BR-06).
 - [ ] Render and visually inspect all three UML figures.
-- [ ] Verify operation IDs/status codes with P7 (#40), complete coverage against P4 and full elective acceptance criteria.
+- [x] [Acceptance and traceability review](acceptance-review.md): all §5.2 transitions, P4 paths and Must requirements mapped to operations.
+- [ ] P7 owner independently checks written tests against the P6 contract (#40); no P7 deliverable is included here.
 - [ ] Peer review via PR referencing #39; only after acceptance create tag `d6`.
 
 ## 5. Contract validation
 
-The draft passed structural validation against the OpenAPI 3.0 schema (zero errors) and local checks for unresolved references, unique operation IDs, required path parameters, security scheme references and JSON Schema compatibility of all examples (zero issues). Re-run an OpenAPI 3 validator on the exact final YAML before peer approval. These checks do not execute any HTTP requests.
+Version 0.2.0 passed structural validation against the OpenAPI 3.0 schema (zero errors) and local checks for unresolved references, unique operation IDs, required path parameters, security scheme references and JSON Schema compatibility of every single and named example (zero issues). These checks do not execute HTTP requests. Reproduce the checks with the commands below.
+
+```sh
+python3 -m pip install openapi-spec-validator PyYAML jsonschema
+openapi-spec-validator openapi.yaml
+python3 validate_contract.py openapi.yaml
+```
+
+## 6. Diagram export
+
+The editable PlantUML sources are included. From this directory, with Java and PlantUML available, run:
+
+```sh
+plantuml -tsvg class-diagram.puml sequence-submit.puml sequence-four-eyes.puml
+```
+
+Alternatively, substitute `java -jar /path/to/plantuml.jar` for `plantuml`. The class diagram selects the internal Smetana layout so a separate Graphviz installation is not required. Inspect all three exported SVGs before final review. The local renderer download was blocked; no native UML render or graphical validation is claimed yet.
 
 No bonus implementation is included in this draft.
