@@ -50,15 +50,18 @@ For high-risk and uncertain tasks identified in `wbs.md` (§7), expected duratio
 | **4.4.2** | Enforce a different senior reviewer from the same team (`BR-06`) | 2 | 3 | 5 | 3.17 | **3 days** |
 | **4.4.3** | Implement proposal confirmation and return with mandatory comment | 1 | 2 | 3 | 2.00 | **2 days** |
 | **4.5.3** | Implement non-blocking email delivery and retry handling (`NFR-06`) | 1 | 2 | 4 | 2.17 | **2 days** |
-| **4.8.2** | Implement automatic rejection closure and appeal closure rules | 1 | 2 | 3 | 2.00 | **2 days** |
+| **4.8.2** | Implement automatic rejection closure and appeal closure rules | 1 | 2 | 3 | 2.00 | **1 day** (baseline reconciled; see note below) |
 
+
+
+> **Rounding & 4.8.2 reconciliation note:** Unless noted otherwise, PERT expected values use standard half-up rounding to whole working days. For **4.8.2**, the saved `R1 Baseline` in `flight-claims-r1.gan` records `duration="1"` on `2027-01-20`, so the planned baseline duration is reconciled to **1 day** while keeping the PERT calculation (`O=1, M=2, P=3, E=2.00`) visible for traceability (Refs #35). Planning justification: the automatic rejection/appeal closure rules reuse the scheduling/timeout infrastructure already established in `4.8.1` with a narrower rule set and shared verification fixtures, allowing safe execution in 1 working day without extending the 40-day R1 window.
 ---
 
 ## 5. Schedule Summary, Critical Path & Milestones
 
 * **Total Planned Duration:** 40 weekdays from `2026-12-09` through `2027-02-02` inclusive. M4 is a zero-duration acceptance milestone on `2027-02-03`.
 * Planning assumption: Monday–Friday are working days, with no public holiday exceptions.
-* **Critical Path:** `1.1.1` → `1.1.2` → `1.1.3` → `M1` → `2.1.1` → `2.1.2` → `2.1.3` → `2.2.1` → `2.2.2` → `M2` → `4.1.2` → `4.1.3` → `4.3.2` → `4.3.3` → `4.4.1` → `4.4.2` → `4.4.3` → `4.6.2` → `4.7.1` → `4.8.1` → `4.8.2` → `M3` → `5.1.1` → `5.1.2` → `5.1.3` → `5.1.4` → `5.2.1` → `5.2.2` → `5.2.3` → `6.1.1` → `6.1.2` → `M4` (with `6.2.3` running in parallel on `2027-02-02` into `M4`).
+* **Critical Path:** Four equivalent critical paths totaling **40 working days** across the Gantt dependency network into M4 (reconciling the previous 35-day summary; baseline chain references: 1.1.1 → M1 → 2.1.1 → M2 → 4.1.2–4.8.2 → M3 → 5.1.1–6.1.2 → M4, with 6.2.3 in parallel into M4).
 * **Key Milestones:**
   * **M1 (`2026-12-15`):** R1 Plan & WBS Approved (`1.1.3` complete)
   * **M2 (`2026-12-23`):** System & UI Design Complete (`2.2.2`, `2.2.3`, `2.2.4` complete)
