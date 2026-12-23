@@ -25,7 +25,7 @@ The R1 contract specifies the mandatory workflows. R2-only operations exercised 
 
 | Operation ID | Method and path (under /api/v1) | Actor / release | BPMN ID(s) | Requirements |
 |---|---|---|---|---|
-| registerPassenger | POST /auth/register | Public / R1 | Supporting capability | FR-04 |
+| registerPassenger | POST /auth/register | Public / R1 | Supporting capability | FR-04, NFR-07 |
 | signIn | POST /auth/login | Public / R1 | Supporting capability | FR-01, NFR-07 |
 | createStaff | POST /staff | Admin / R1 | Supporting capability | FR-02, FR-04 |
 | updateStaff | PATCH /staff/{userId} | Admin / R1 | Supporting capability | FR-02, FR-04 |
@@ -68,7 +68,7 @@ Operation paths and naming are design decisions; OpenAPI is the normative contra
 
 ## 5. Contract validation
 
-Version 0.2.0 passed structural validation against the OpenAPI 3.0 schema (zero errors) and local checks for unresolved references, unique operation IDs, required path parameters, security scheme references and JSON Schema compatibility of every single and named example (zero issues). These checks do not execute HTTP requests. Reproduce the checks with the commands below.
+Version 0.2.0 passed structural validation against the OpenAPI 3.0 schema (zero errors) and local checks for unresolved references, unique operation IDs, required path parameters, security scheme references and JSON Schema compatibility of every single and named example (zero issues). The validator also tolerates absent operation-level security, bodyless responses and non-JSON responses; regression checks verified these cases and confirmed that invalid JSON examples still fail. These checks do not execute HTTP requests. Reproduce the checks with the commands below.
 
 ```sh
 python3 -m pip install openapi-spec-validator PyYAML jsonschema

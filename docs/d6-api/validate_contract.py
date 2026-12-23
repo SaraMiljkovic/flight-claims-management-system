@@ -36,14 +36,16 @@ for path,item in d['paths'].items():
   name=op['operationId']; assert name not in ops;ops.add(name)
   expected=set(re.findall(r'\{(\w+)\}',path)); got={q['name'] for q in op.get('parameters',[]) if q['in']=='path' and q.get('required')}
   if expected!=got:issues.append(f'{name} path params mismatch')
-  for sec in op['security']:
+  for sec in op.get('security', []):
    for s in sec:
-    if s not in d['components']['securitySchemes']:issues.append(f'{name}: unknown security')
+    if s not in d.get('components', {}).get('securitySchemes', {}):issues.append(f'{name}: unknown security')
   if 'requestBody' in op:
    nreq+=1;check_example(name,'request',op['requestBody']['content']['application/json'])
   if not any(str(code).startswith('2') for code in op['responses']):issues.append(f'{name} no successful response')
   for code,r in op['responses'].items():
-   nresp+=1; check_example(name,code,r['content']['application/json'])
+   media=r.get('content', {}).get('application/json')
+   if media is not None:
+    nresp+=1; check_example(name,code,media)
 print(f'Operations: {len(ops)}; request examples: {nreq}; response examples: {nresp}; issues: {len(issues)}')
 for x in issues: print(x)
 sys.exit(bool(issues))

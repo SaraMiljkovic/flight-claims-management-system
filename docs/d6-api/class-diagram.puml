@@ -114,8 +114,8 @@ class ClaimEvent {
  +eventType: String
  +actorId: String
  +at: DateTime
- +oldValue: String [0..1]
- +newValue: String [0..1]
+ +oldValue: String [0..1] {redacted; no raw/masked IBAN}
+ +newValue: String [0..1] {redacted; no raw/masked IBAN}
 }
 class AccessLog {
  +actorId: UUID
@@ -191,7 +191,7 @@ note bottom of Payment
 end note
 note bottom of ClaimEvent
  FR-60: IBAN change event
- without old/new IBAN values.
+ without raw or masked IBAN values.
  Actor = SYSTEM for scheduled jobs.
 end note
 @enduml
