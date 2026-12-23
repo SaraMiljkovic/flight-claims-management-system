@@ -1,0 +1,3600 @@
+openapi: 3.0.3
+info:
+  title: Flight Claims — Claim Management Service API
+  version: 0.2.0
+  description: Design contract, Team 88; Requirements v1.5, P3 ADRs and P4 BPMN. R1 and selected R2 operations required for
+    P4. No live endpoint or implementation is claimed. Examples are synthetic. IF-02 external API is a separate R2 integration.
+servers:
+- url: https://claims.example.test/api/v1
+  description: Illustrative HTTPS base URL, not deployed
+tags:
+- name: Identity
+- name: R1 claims
+- name: R2 scope
+- name: Internal jobs
+paths:
+  /auth/register:
+    post:
+      operationId: registerPassenger
+      summary: register passenger
+      description: 'Only self-registration as passenger; hash password with bcrypt or argon2; never accept role or team from
+        caller.
+
+
+        Release: R1. Authorized actor(s): PUBLIC. Requirements: FR-04,NFR-07. Error responses have no protected data.'
+      tags:
+      - Identity
+      x-release: R1
+      x-authorized-roles:
+      - PUBLIC
+      x-requirements:
+      - FR-04
+      - NFR-07
+      security: []
+      responses:
+        '201':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Identity'
+              example:
+                userId: passenger-1
+                role: PASSENGER
+        '400':
+          description: Invalid or missing input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: VALIDATION_ERROR
+                message: Invalid or missing input
+                correlationId: req-example
+        '401':
+          description: Authentication required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: UNAUTHENTICATED
+                message: Authentication required or invalid credentials
+                correlationId: req-example
+        '409':
+          description: Current claim state, release, ownership or prior action conflicts with the command
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: CONFLICT
+                message: Current claim state, release, ownership or prior action conflicts with the command
+                correlationId: req-example
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterPassenger'
+            example:
+              name: Example Passenger
+              email: passenger@example.test
+              password: example-only-password
+              language: en
+  /auth/login:
+    post:
+      operationId: signIn
+      summary: sign in
+      description: 'Authenticate active account over TLS. Return short-lived bearer credential (proposed design). Generic
+        invalid credentials response.
+
+
+        Release: R1. Authorized actor(s): PUBLIC. Requirements: FR-01,NFR-07. Error responses have no protected data.'
+      tags:
+      - Identity
+      x-release: R1
+      x-authorized-roles:
+      - PUBLIC
+      x-requirements:
+      - FR-01
+      - NFR-07
+      security: []
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Token'
+              example:
+                accessToken: example-not-a-real-token
+                tokenType: Bearer
+                expiresIn: 900
+                user:
+                  userId: passenger-1
+                  role: PASSENGER
+        '400':
+          description: Invalid or missing input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: VALIDATION_ERROR
+                message: Invalid or missing input
+                correlationId: req-example
+        '401':
+          description: Authentication required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: UNAUTHENTICATED
+                message: Authentication required or invalid credentials
+                correlationId: req-example
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+            example:
+              email: passenger@example.test
+              password: example-only-password
+  /staff:
+    post:
+      operationId: createStaff
+      summary: create staff
+      description: 'Create staff account; use secure activation workflow, not shared plaintext passwords. Team required for
+        handler/senior; provision credentials separately.
+
+
+        Release: R1. Authorized actor(s): ADMIN. Requirements: FR-04,FR-02. Error responses have no protected data.'
+      tags:
+      - R1 claims
+      x-release: R1
+      x-authorized-roles:
+      - ADMIN
+      x-requirements:
+      - FR-04
+      - FR-02
+      security:
+      - userBearer: []
+      responses:
+        '201':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Staff'
+              example:
+                userId: staff-1
+                active: true
+                role: HANDLER
+                teamId: delays
+        '400':
+          description: Invalid or missing input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: VALIDATION_ERROR
+                message: Invalid or missing input
+                correlationId: req-example
+        '401':
+          description: Authentication required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: UNAUTHENTICATED
+                message: Authentication required or invalid credentials
+                correlationId: req-example
+        '403':
+          description: Role, ownership, team or independent-review rule forbids this action
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: FORBIDDEN
+                message: Role, ownership, team or independent-review rule forbids this action
+                correlationId: req-example
+        '409':
+          description: Current claim state, release, ownership or prior action conflicts with the command
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: CONFLICT
+                message: Current claim state, release, ownership or prior action conflicts with the command
+                correlationId: req-example
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffCreate'
+            example:
+              name: Example Handler
+              email: handler@example.test
+              role: HANDLER
+              teamId: delays
+              language: en
+  /staff/{userId}:
+    patch:
+      operationId: updateStaff
+      summary: update staff
+      description: 'Role/team/active change atomic; reject 409 if any team would have fewer than two active seniors.
+
+
+        Release: R1. Authorized actor(s): ADMIN. Requirements: FR-04,FR-02. Error responses have no protected data.'
+      tags:
+      - R1 claims
+      x-release: R1
+      x-authorized-roles:
+      - ADMIN
+      x-requirements:
+      - FR-04
+      - FR-02
+      security:
+      - userBearer: []
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Staff'
+              example:
+                userId: staff-1
+                active: false
+                role: HANDLER
+                teamId: delays
+        '400':
+          description: Invalid or missing input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: VALIDATION_ERROR
+                message: Invalid or missing input
+                correlationId: req-example
+        '401':
+          description: Authentication required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: UNAUTHENTICATED
+                message: Authentication required or invalid credentials
+                correlationId: req-example
+        '403':
+          description: Role, ownership, team or independent-review rule forbids this action
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: FORBIDDEN
+                message: Role, ownership, team or independent-review rule forbids this action
+                correlationId: req-example
+        '404':
+          description: Resource does not exist or is invisible to this actor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: NOT_FOUND
+                message: Resource does not exist or is invisible to this actor
+                correlationId: req-example
+        '409':
+          description: Current claim state, release, ownership or prior action conflicts with the command
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: CONFLICT
+                message: Current claim state, release, ownership or prior action conflicts with the command
+                correlationId: req-example
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+        example: staff-1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffPatch'
+            example:
+              active: false
+  /claims:
+    post:
+      operationId: submitClaim
+      summary: submit claim
+      description: 'Validate PNR, non-future date, type, beneficiary and IBAN. Server creates readable unique ID and timestamp,
+        routes by type, persists SUBMITTED, records audit and transactional outbox. SMTP outage does not block success. Optional
+        previousClaimId must refer to own CLOSED claim.
+
+
+        Release: R1. Authorized actor(s): PASSENGER. Requirements: FR-10,FR-11,FR-12,FR-31,FR-60. Error responses have no
+        protected data.'
+      tags:
+      - R1 claims
+      x-release: R1
+      x-authorized-roles:
+      - PASSENGER
+      x-requirements:
+      - FR-10
+      - FR-11
+      - FR-12
+      - FR-31
+      - FR-60
+      security:
+      - userBearer: []
+      responses:
+        '201':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClaimReceipt'
+              example:
+                id: CL-2027-00042
+                type: DELAY
+                status: SUBMITTED
+                submittedAt: '2027-01-05T10:00:00+02:00'
+                updatedAt: '2027-01-05T10:00:00+02:00'
+                approvedAmountCents: null
+                teamId: delays
+        '400':
+          description: Invalid or missing input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: VALIDATION_ERROR
+                message: Invalid or missing input
+                correlationId: req-example
+        '401':
+          description: Authentication required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: UNAUTHENTICATED
+                message: Authentication required or invalid credentials
+                correlationId: req-example
+        '403':
+          description: Role, ownership, team or independent-review rule forbids this action
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: FORBIDDEN
+                message: Role, ownership, team or independent-review rule forbids this action
+                correlationId: req-example
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClaimSubmit'
+            example:
+              pnr: ABC123
+              flightNumber: EX100
+              flightDate: '2027-01-04'
+              type: DELAY
+              description: Example flight delay
+              beneficiaryName: Example Passenger
+              iban: GR1601101250000000012300695
+    get:
+      operationId: listClaims
+      summary: list claims
+      description: 'Passenger own only; handler/senior own-team; Finance only APPROVED or paid CLOSED; Director all. Summary
+        omits IBAN and private records. Paginate via page and pageSize.
+
+
+        Release: R1. Authorized actor(s): PASSENGER,HANDLER,SENIOR,FINANCE,DIRECTOR. Requirements: FR-03,FR-13,NFR-09. Error
+        responses have no protected data.
+
+
+        The optional pendingApprovalOnly=true filter supplies the independent senior review inbox (R1); it cannot expand team
+        scope.'
+      tags:
+      - R1 claims
+      x-release: R1
+      x-authorized-roles:
+      - PASSENGER
+      - HANDLER
+      - SENIOR
+      - FINANCE
+      - DIRECTOR
+      x-requirements:
+      - FR-03
+      - FR-13
+      - NFR-09
+      security:
+      - userBearer: []
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ClaimSummary'
+              example:
+              - id: CL-2027-00042
+                type: DELAY
+                status: SUBMITTED
+                submittedAt: '2027-01-05T10:00:00+02:00'
+                updatedAt: '2027-01-05T10:00:00+02:00'
+                approvedAmountCents: null
+        '400':
+          description: Invalid or missing input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: VALIDATION_ERROR
+                message: Invalid or missing input
+                correlationId: req-example
+        '401':
+          description: Authentication required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: UNAUTHENTICATED
+                message: Authentication required or invalid credentials
+                correlationId: req-example
+        '403':
+          description: Role, ownership, team or independent-review rule forbids this action
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: FORBIDDEN
+                message: Role, ownership, team or independent-review rule forbids this action
+                correlationId: req-example
+      parameters:
+      - name: page
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+        example: 1
+      - name: pageSize
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+        example: 20
+      - name: pendingApprovalOnly
+        in: query
+        required: false
+        description: 'R1 senior review inbox: true limits own-team results to PENDING_APPROVAL. Only SENIOR can use true;
+          other roles get 403. General search/filtering is R2.'
+        schema:
+          type: boolean
+          default: false
+        example: true
+  /claims/{claimId}:
+    get:
+      operationId: getClaim
+      summary: get claim
+      description: 'Only visible records. Passenger receives own passenger view; staff and Director never receive IBAN; eligible
+        Finance receives payment view, never messages, attachments or notes. Log successful staff access. STAFF view for Director
+        may show team but never payment IBAN.
+
+
+        Release: R1. Authorized actor(s): PASSENGER,HANDLER,SENIOR,FINANCE,DIRECTOR. Requirements: FR-03,FR-13,NFR-09,NFR-10.
+        Error responses have no protected data.
+
+
+        Staff detail includes pendingProposal when PENDING_APPROVAL (proposal ID, amount, proposer), distinct from approvedAmountCents.
+        Director can inspect claim and history but cannot act or access messages. Finance schema accepts only APPROVED or
+        paid CLOSED.'
+      tags:
+      - R1 claims
+      x-release: R1
+      x-authorized-roles:
+      - PASSENGER
+      - HANDLER
+      - SENIOR
+      - FINANCE
+      - DIRECTOR
+      x-requirements:
+      - FR-03
+      - FR-13
+      - NFR-09
+      - NFR-10
+      security:
+      - userBearer: []
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClaimView'
+              examples:
+                ownPassenger:
+                  value:
+                    view: PASSENGER
+                    id: CL-2027-00042
+                    type: DELAY
+                    status: SUBMITTED
+                    submittedAt: '2027-01-05T10:00:00+02:00'
+                    updatedAt: '2027-01-05T10:00:00+02:00'
+                    approvedAmountCents: null
+                    pnr: ABC123
+                    flightNumber: EX100
+                    flightDate: '2027-01-04'
+                    description: Example flight delay
+                    beneficiaryName: Example Passenger
+                    iban: GR1601101250000000012300695
+                staffPendingProposal:
+                  value:
+                    id: CL-2027-00042
+                    type: DELAY
+                    status: PENDING_APPROVAL
+                    submittedAt: '2027-01-05T10:00:00+02:00'
+                    updatedAt: '2027-01-05T10:00:00+02:00'
+                    approvedAmountCents: null
+                    view: STAFF
+                    pnr: ABC123
+                    flightNumber: EX100
+                    flightDate: '2027-01-04'
+                    description: Example flight delay
+                    teamId: delays
+                    ownerId: handler-1
+                    pendingProposal:
+                      id: proposal-1
+                      claimId: CL-2027-00042
+                      amountCents: 60000
+                      proposedById: handler-1
+                      status: PENDING
+                      decidedById: null
+                      createdAt: '2027-01-05T10:00:00+02:00'
+                financeApproved:
+                  value:
+                    id: CL-2027-00042
+                    type: DELAY
+                    status: APPROVED
+                    submittedAt: '2027-01-05T10:00:00+02:00'
+                    updatedAt: '2027-01-05T10:00:00+02:00'
+                    approvedAmountCents: 60000
+                    view: FINANCE
+                    beneficiaryName: Example Passenger
+                    iban: GR1601101250000000012300695
+                    paymentRecorded: false
+                    approvalProposalId: proposal-1
+                    proposedById: handler-1
+                    confirmedById: senior-2
+                financePaidClosed:
+                  value:
+                    id: CL-2027-00042
+                    type: DELAY
+                    status: CLOSED
+                    submittedAt: '2027-01-05T10:00:00+02:00'
+                    updatedAt: '2027-01-05T10:00:00+02:00'
+                    approvedAmountCents: 60000
+                    view: FINANCE
+                    beneficiaryName: Example Passenger
+                    iban: GR1601101250000000012300695
+                    paymentRecorded: true
+                    approvalProposalId: proposal-1
+                    proposedById: handler-1
+                    confirmedById: senior-2
+                    payment: &id001
+                      paymentId: payment-1
+                      claimId: CL-2027-00042
+                      amountCents: 60000
+                      executionDate: '2027-01-05'
+                      transactionReference: DEMO-123
+                      recordedById: finance-1
+                      status: CLOSED
+        '400':
+          description: Invalid or missing input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: VALIDATION_ERROR
+                message: Invalid or missing input
+                correlationId: req-example
+        '401':
+          description: Authentication required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: UNAUTHENTICATED
+                message: Authentication required or invalid credentials
+                correlationId: req-example
+        '403':
+          description: Role, ownership, team or independent-review rule forbids this action
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: FORBIDDEN
+                message: Role, ownership, team or independent-review rule forbids this action
+                correlationId: req-example
+        '404':
+          description: Resource does not exist or is invisible to this actor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: NOT_FOUND
+                message: Resource does not exist or is invisible to this actor
+                correlationId: req-example
+      parameters:
+      - name: claimId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^CL-[0-9]{4}-[0-9]{5,}$
+        example: CL-2027-00042
+  /teams/{teamId}/queue:
+    get:
+      operationId: listTeamQueue
+      summary: list team queue
+      description: 'Own-team unassigned queue ordered DENIED_BOARDING, CANCELLATION, DELAY, BAGGAGE then submission timestamp;
+        in R2 by remaining deadline. No IBAN.
+
+
+        Release: R1. Authorized actor(s): HANDLER,SENIOR. Requirements: FR-20,BR-04. Error responses have no protected data.
+
+
+        Queue is the unassigned SUBMITTED work queue. Senior review of pending proposals uses listClaims with pendingApprovalOnly=true
+        and getClaim (same-team object checks).'
+      tags:
+      - R1 claims
+      x-release: R1
+      x-authorized-roles:
+      - HANDLER
+      - SENIOR
+      x-requirements:
+      - FR-20
+      - BR-04
+      security:
+      - userBearer: []
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/QueueItem'
+              example:
+              - id: CL-2027-00042
+                type: DELAY
+                status: SUBMITTED
+                submittedAt: '2027-01-05T10:00:00+02:00'
+                updatedAt: '2027-01-05T10:00:00+02:00'
+                approvedAmountCents: null
+                teamId: delays
+                ownerId: null
+        '400':
+          description: Invalid or missing input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: VALIDATION_ERROR
+                message: Invalid or missing input
+                correlationId: req-example
+        '401':
+          description: Authentication required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: UNAUTHENTICATED
+                message: Authentication required or invalid credentials
+                correlationId: req-example
+        '403':
+          description: Role, ownership, team or independent-review rule forbids this action
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: FORBIDDEN
+                message: Role, ownership, team or independent-review rule forbids this action
+                correlationId: req-example
+        '404':
+          description: Resource does not exist or is invisible to this actor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: NOT_FOUND
+                message: Resource does not exist or is invisible to this actor
+                correlationId: req-example
+      parameters:
+      - name: teamId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+        example: delays
+  /claims/{claimId}/take:
+    post:
+      operationId: takeClaim
+      summary: take claim
+      description: 'Atomic own-team acquisition from SUBMITTED only; record one owner, IN_REVIEW, assignment audit and notice.
+        No request body; losing concurrent attempt returns 409.
+
+
+        Release: R1. Authorized actor(s): HANDLER. Requirements: FR-21,FR-32,BR-03,BR-04. Error responses have no protected
+        data.'
+      tags:
+      - R1 claims
+      x-release: R1
+      x-authorized-roles:
+      - HANDLER
+      x-requirements:
+      - FR-21
+      - FR-32
+      - BR-03
+      - BR-04
+      security:
+      - userBearer: []
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClaimReceipt'
+              example:
+                id: CL-2027-00042
+                type: DELAY
+                status: IN_REVIEW
+                submittedAt: '2027-01-05T10:00:00+02:00'
+                updatedAt: '2027-01-05T10:00:00+02:00'
+                approvedAmountCents: null
+                teamId: delays
+        '400':
+          description: Invalid or missing input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: VALIDATION_ERROR
+                message: Invalid or missing input
+                correlationId: req-example
+        '401':
+          description: Authentication required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: UNAUTHENTICATED
+                message: Authentication required or invalid credentials
+                correlationId: req-example
+        '403':
+          description: Role, ownership, team or independent-review rule forbids this action
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: FORBIDDEN
+                message: Role, ownership, team or independent-review rule forbids this action
+                correlationId: req-example
+        '404':
+          description: Resource does not exist or is invisible to this actor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: NOT_FOUND
+                message: Resource does not exist or is invisible to this actor
+                correlationId: req-example
+        '409':
+          description: Current claim state, release, ownership or prior action conflicts with the command
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: CONFLICT
+                message: Current claim state, release, ownership or prior action conflicts with the command
+                correlationId: req-example
+      parameters:
+      - name: claimId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^CL-[0-9]{4}-[0-9]{5,}$
+        example: CL-2027-00042
+  /claims/{claimId}/assign:
+    post:
+      operationId: assignClaim
+      summary: assign claim
+      description: 'R2 only: active eligible member of same team, SUBMITTED to IN_REVIEW or authorized same-state reassignment;
+        not PENDING_APPROVAL, APPROVED, REJECTED or CLOSED.
+
+
+        Release: R2. Authorized actor(s): SENIOR. Requirements: FR-26,BR-03,BR-04,BR-12. Error responses have no protected
+        data.'
+      tags:
+      - R2 scope
+      x-release: R2
+      x-authorized-roles:
+      - SENIOR
+      x-requirements:
+      - FR-26
+      - BR-03
+      - BR-04
+      - BR-12
+      security:
+      - userBearer: []
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClaimReceipt'
+              example:
+                id: CL-2027-00042
+                type: DELAY
+                status: IN_REVIEW
+                submittedAt: '2027-01-05T10:00:00+02:00'
+                updatedAt: '2027-01-05T10:00:00+02:00'
+                approvedAmountCents: null
+                teamId: delays
+        '400':
+          description: Invalid or missing input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: VALIDATION_ERROR
+                message: Invalid or missing input
+                correlationId: req-example
+        '401':
+          description: Authentication required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: UNAUTHENTICATED
+                message: Authentication required or invalid credentials
+                correlationId: req-example
+        '403':
+          description: Role, ownership, team or independent-review rule forbids this action
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: FORBIDDEN
+                message: Role, ownership, team or independent-review rule forbids this action
+                correlationId: req-example
+        '404':
+          description: Resource does not exist or is invisible to this actor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: NOT_FOUND
+                message: Resource does not exist or is invisible to this actor
+                correlationId: req-example
+        '409':
+          description: Current claim state, release, ownership or prior action conflicts with the command
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: CONFLICT
+                message: Current claim state, release, ownership or prior action conflicts with the command
+                correlationId: req-example
+      parameters:
+      - name: claimId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^CL-[0-9]{4}-[0-9]{5,}$
+        example: CL-2027-00042
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OwnerChange'
+            example:
+              ownerId: handler-1
+  /claims/{claimId}/request-information:
+    post:
+      operationId: requestInformation
+      summary: request information
+      description: 'Assigned owner in IN_REVIEW; nonempty request message, move to AWAITING_INFO and schedule 30 calendar
+        days. R2 pause SLA clocks.
+
+
+        Release: R1. Authorized actor(s): HANDLER,SENIOR. Requirements: FR-22,FR-23,FR-31. Error responses have no protected
+        data.'
+      tags:
+      - R1 claims
+      x-release: R1
+      x-authorized-roles:
+      - HANDLER
+      - SENIOR
+      x-requirements:
+      - FR-22
+      - FR-23
+      - FR-31
+      security:
+      - userBearer: []
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClaimReceipt'
+              example:
+                id: CL-2027-00042
+                type: DELAY
+                status: AWAITING_INFO
+                submittedAt: '2027-01-05T10:00:00+02:00'
+                updatedAt: '2027-01-05T10:00:00+02:00'
+                approvedAmountCents: null
+                teamId: delays
+        '400':
+          description: Invalid or missing input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: VALIDATION_ERROR
+                message: Invalid or missing input
+                correlationId: req-example
+        '401':
+          description: Authentication required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: UNAUTHENTICATED
+                message: Authentication required or invalid credentials
+                correlationId: req-example
+        '403':
+          description: Role, ownership, team or independent-review rule forbids this action
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: FORBIDDEN
+                message: Role, ownership, team or independent-review rule forbids this action
+                correlationId: req-example
+        '404':
+          description: Resource does not exist or is invisible to this actor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: NOT_FOUND
+                message: Resource does not exist or is invisible to this actor
+                correlationId: req-example
+        '409':
+          description: Current claim state, release, ownership or prior action conflicts with the command
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: CONFLICT
+                message: Current claim state, release, ownership or prior action conflicts with the command
+                correlationId: req-example
+      parameters:
+      - name: claimId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^CL-[0-9]{4}-[0-9]{5,}$
+        example: CL-2027-00042
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InformationRequest'
+            example:
+              message: Please provide booking confirmation.
+  /claims/{claimId}/messages:
+    post:
+      operationId: postMessage
+      summary: post message
+      description: 'Own passenger or staff of claim team; reject CLOSED mutation. Passenger reply in AWAITING_INFO resumes
+        IN_REVIEW and notifies owner. Withdrawal is a passenger message flag only, never direct cancellation, and not allowed
+        in APPROVED/REJECTED/CLOSED; PENDING_APPROVAL requires independent return before owner rejects.
+
+
+        Release: R1. Authorized actor(s): PASSENGER,HANDLER,SENIOR. Requirements: FR-23,FR-31,FR-32,BR-02. Error responses
+        have no protected data.
+
+
+        Only the owning passenger may set withdrawalRequested=true; staff cannot set it. Messages containing IBAN must not
+        enter audit old/new values.'
+      tags:
+      - R1 claims
+      x-release: R1
+      x-authorized-roles:
+      - PASSENGER
+      - HANDLER
+      - SENIOR
+      x-requirements:
+      - FR-23
+      - FR-31
+      - FR-32
+      - BR-02
+      security:
+      - userBearer: []
+      responses:
+        '201':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+              example:
+                id: message-1
+                claimId: CL-2027-00042
+                authorId: passenger-1
+                text: Here is the requested information.
+                createdAt: '2027-01-05T10:00:00+02:00'
+                status: IN_REVIEW
+        '400':
+          description: Invalid or missing input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: VALIDATION_ERROR
+                message: Invalid or missing input
+                correlationId: req-example
+        '401':
+          description: Authentication required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: UNAUTHENTICATED
+                message: Authentication required or invalid credentials
+                correlationId: req-example
+        '403':
+          description: Role, ownership, team or independent-review rule forbids this action
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: FORBIDDEN
+                message: Role, ownership, team or independent-review rule forbids this action
+                correlationId: req-example
+        '404':
+          description: Resource does not exist or is invisible to this actor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: NOT_FOUND
+                message: Resource does not exist or is invisible to this actor
+                correlationId: req-example
+        '409':
+          description: Current claim state, release, ownership or prior action conflicts with the command
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: CONFLICT
+                message: Current claim state, release, ownership or prior action conflicts with the command
+                correlationId: req-example
+      parameters:
+      - name: claimId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^CL-[0-9]{4}-[0-9]{5,}$
+        example: CL-2027-00042
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MessageInput'
+            example:
+              text: Here is the requested information.
+    get:
+      operationId: listMessages
+      summary: list messages
+      description: 'Scope and role enforced; passenger/staff exchange only; no internal notes in R1. Finance, Director and
+        Admin cannot access messages.
+
+
+        Release: R1. Authorized actor(s): PASSENGER,HANDLER,SENIOR. Requirements: FR-03,FR-23,NFR-09. Error responses have
+        no protected data.'
+      tags:
+      - R1 claims
+      x-release: R1
+      x-authorized-roles:
+      - PASSENGER
+      - HANDLER
+      - SENIOR
+      x-requirements:
+      - FR-03
+      - FR-23
+      - NFR-09
+      security:
+      - userBearer: []
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Message'
+              example:
+              - id: message-1
+                claimId: CL-2027-00042
+                authorId: passenger-1
+                text: Here is the requested information.
+                createdAt: '2027-01-05T10:00:00+02:00'
+                status: IN_REVIEW
+        '400':
+          description: Invalid or missing input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: VALIDATION_ERROR
+                message: Invalid or missing input
+                correlationId: req-example
+        '401':
+          description: Authentication required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: UNAUTHENTICATED
+                message: Authentication required or invalid credentials
+                correlationId: req-example
+        '403':
+          description: Role, ownership, team or independent-review rule forbids this action
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: FORBIDDEN
+                message: Role, ownership, team or independent-review rule forbids this action
+                correlationId: req-example
+        '404':
+          description: Resource does not exist or is invisible to this actor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: NOT_FOUND
+                message: Resource does not exist or is invisible to this actor
+                correlationId: req-example
+      parameters:
+      - name: claimId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^CL-[0-9]{4}-[0-9]{5,}$
+        example: CL-2027-00042
+  /claims/{claimId}/approve:
+    post:
+      operationId: approveClaim
+      summary: approve claim
+      description: 'Assigned owner; IN_REVIEW, no withdrawal, valid >0 and <=40000 cents. Valid direct amount >40000 returns
+        409 USE_PROPOSAL; above type cap returns 400. Lock approved amount; audit and queue notifications. R2 overrideReason
+        required when different from suggestion.
+
+
+        Release: R1. Authorized actor(s): HANDLER,SENIOR. Requirements: FR-22,BR-06,FR-31,FR-60. Error responses have no protected
+        data.
+
+
+        For approval requests above EUR 400, invalid type-cap amount returns 400, otherwise direct approval returns 409. Type
+        cap validation is independent of the R2 suggested amount.'
+      tags:
+      - R1 claims
+      x-release: R1
+      x-authorized-roles:
+      - HANDLER
+      - SENIOR
+      x-requirements:
+      - FR-22
+      - BR-06
+      - FR-31
+      - FR-60
+      security:
+      - userBearer: []
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClaimReceipt'
+              example:
+                id: CL-2027-00042
+                type: DELAY
+                status: APPROVED
+                submittedAt: '2027-01-05T10:00:00+02:00'
+                updatedAt: '2027-01-05T10:00:00+02:00'
+                approvedAmountCents: 40000
+                teamId: delays
+        '400':
+          description: Invalid or missing input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: VALIDATION_ERROR
+                message: Invalid or missing input
+                correlationId: req-example
+        '401':
+          description: Authentication required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: UNAUTHENTICATED
+                message: Authentication required or invalid credentials
+                correlationId: req-example
+        '403':
+          description: Role, ownership, team or independent-review rule forbids this action
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: FORBIDDEN
+                message: Role, ownership, team or independent-review rule forbids this action
+                correlationId: req-example
+        '404':
+          description: Resource does not exist or is invisible to this actor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: NOT_FOUND
+                message: Resource does not exist or is invisible to this actor
+                correlationId: req-example
+        '409':
+          description: Current claim state, release, ownership or prior action conflicts with the command
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: USE_PROPOSAL
+                message: Amounts above EUR 400 require a proposal when within the type cap.
+                correlationId: req-example
+      parameters:
+      - name: claimId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^CL-[0-9]{4}-[0-9]{5,}$
+        example: CL-2027-00042
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AmountInput'
+            example:
+              amountCents: 40000
+  /claims/{claimId}/proposals:
+    post:
+      operationId: createApprovalProposal
+      summary: create approval proposal
+      description: 'Assigned owner in IN_REVIEW, no withdrawal; amount 40001–60000 cents (baggage up to 150000); persist proposer,
+        owner unchanged, PENDING_APPROVAL, notify team seniors. R2 overrideReason required when different from suggestion.
+
+
+        Release: R1. Authorized actor(s): HANDLER,SENIOR. Requirements: FR-22,FR-24,FR-32,BR-06,FR-60. Error responses have
+        no protected data.'
+      tags:
+      - R1 claims
+      x-release: R1
+      x-authorized-roles:
+      - HANDLER
+      - SENIOR
+      x-requirements:
+      - FR-22
+      - FR-24
+      - FR-32
+      - BR-06
+      - FR-60
+      security:
+      - userBearer: []
+      responses:
+        '201':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Proposal'
+              example:
+                id: proposal-1
+                claimId: CL-2027-00042
+                amountCents: 60000
+                proposedById: handler-1
+                status: PENDING
+                decidedById: null
+                createdAt: '2027-01-05T10:00:00+02:00'
+        '400':
+          description: Invalid or missing input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: VALIDATION_ERROR
+                message: Invalid or missing input
+                correlationId: req-example
+        '401':
+          description: Authentication required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: UNAUTHENTICATED
+                message: Authentication required or invalid credentials
+                correlationId: req-example
+        '403':
+          description: Role, ownership, team or independent-review rule forbids this action
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: FORBIDDEN
+                message: Role, ownership, team or independent-review rule forbids this action
+                correlationId: req-example
+        '404':
+          description: Resource does not exist or is invisible to this actor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: NOT_FOUND
+                message: Resource does not exist or is invisible to this actor
+                correlationId: req-example
+        '409':
+          description: Current claim state, release, ownership or prior action conflicts with the command
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: CONFLICT
+                message: Current claim state, release, ownership or prior action conflicts with the command
+                correlationId: req-example
+      parameters:
+      - name: claimId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^CL-[0-9]{4}-[0-9]{5,}$
+        example: CL-2027-00042
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AmountInput'
+            example:
+              amountCents: 60000
+  /claims/{claimId}/proposals/{proposalId}/decision:
+    post:
+      operationId: decideApprovalProposal
+      summary: decide approval proposal
+      description: 'Active same-team senior different from proposer for both confirmation and return; own proposal 403. Pending
+        matching proposal only. CONFIRM fixes amount and transitions APPROVED unless withdrawal; RETURN requires comment,
+        cancels proposal, transitions IN_REVIEW, retains owner. Notify proposer and relevant passenger; concurrent duplicate
+        returns 409.
+
+
+        Release: R1. Authorized actor(s): SENIOR. Requirements: FR-04,FR-24,FR-32,BR-06,FR-60. Error responses have no protected
+        data.
+
+
+        Only RETURN requires a nonblank comment. CONFIRM while withdrawal is recorded is 409; a reviewer cannot change amount.
+        A client obtains the pending proposal ID in getClaim.'
+      tags:
+      - R1 claims
+      x-release: R1
+      x-authorized-roles:
+      - SENIOR
+      x-requirements:
+      - FR-04
+      - FR-24
+      - FR-32
+      - BR-06
+      - FR-60
+      security:
+      - userBearer: []
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClaimReceipt'
+              examples:
+                confirmed:
+                  value:
+                    id: CL-2027-00042
+                    type: DELAY
+                    status: APPROVED
+                    submittedAt: '2027-01-05T10:00:00+02:00'
+                    updatedAt: '2027-01-05T10:00:00+02:00'
+                    approvedAmountCents: 60000
+                    teamId: delays
+                returned:
+                  value:
+                    id: CL-2027-00042
+                    type: DELAY
+                    status: IN_REVIEW
+                    submittedAt: '2027-01-05T10:00:00+02:00'
+                    updatedAt: '2027-01-05T10:00:00+02:00'
+                    approvedAmountCents: null
+                    teamId: delays
+        '400':
+          description: Invalid or missing input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: VALIDATION_ERROR
+                message: Invalid or missing input
+                correlationId: req-example
+        '401':
+          description: Authentication required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: UNAUTHENTICATED
+                message: Authentication required or invalid credentials
+                correlationId: req-example
+        '403':
+          description: Role, ownership, team or independent-review rule forbids this action
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: SELF_REVIEW_FORBIDDEN
+                message: The proposer cannot confirm or return their own proposal.
+                correlationId: req-example
+        '404':
+          description: Resource does not exist or is invisible to this actor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: NOT_FOUND
+                message: Resource does not exist or is invisible to this actor
+                correlationId: req-example
+        '409':
+          description: Current claim state, release, ownership or prior action conflicts with the command
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: CONFLICT
+                message: Current claim state, release, ownership or prior action conflicts with the command
+                correlationId: req-example
+      parameters:
+      - name: claimId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^CL-[0-9]{4}-[0-9]{5,}$
+        example: CL-2027-00042
+      - name: proposalId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+        example: proposal-1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProposalDecision'
+            examples:
+              confirm:
+                value:
+                  decision: CONFIRM
+              return:
+                value:
+                  decision: RETURN
+                  comment: Please verify flight evidence.
+  /claims/{claimId}/reject:
+    post:
+      operationId: rejectClaim
+      summary: reject claim
+      description: 'Assigned owner in IN_REVIEW, catalog rejection reason plus message; WITHDRAWN_BY_PASSENGER only following
+        request and, if pending proposal, prior return. Rejected appeal or withdrawal closes on next hourly job; otherwise
+        30-day appeal window.
+
+
+        Release: R1. Authorized actor(s): HANDLER,SENIOR. Requirements: FR-22,FR-31,BR-01,FR-60. Error responses have no protected
+        data.'
+      tags:
+      - R1 claims
+      x-release: R1
+      x-authorized-roles:
+      - HANDLER
+      - SENIOR
+      x-requirements:
+      - FR-22
+      - FR-31
+      - BR-01
+      - FR-60
+      security:
+      - userBearer: []
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClaimReceipt'
+              example:
+                id: CL-2027-00042
+                type: DELAY
+                status: REJECTED
+                submittedAt: '2027-01-05T10:00:00+02:00'
+                updatedAt: '2027-01-05T10:00:00+02:00'
+                approvedAmountCents: null
+                teamId: delays
+        '400':
+          description: Invalid or missing input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: VALIDATION_ERROR
+                message: Invalid or missing input
+                correlationId: req-example
+        '401':
+          description: Authentication required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: UNAUTHENTICATED
+                message: Authentication required or invalid credentials
+                correlationId: req-example
+        '403':
+          description: Role, ownership, team or independent-review rule forbids this action
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: FORBIDDEN
+                message: Role, ownership, team or independent-review rule forbids this action
+                correlationId: req-example
+        '404':
+          description: Resource does not exist or is invisible to this actor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: NOT_FOUND
+                message: Resource does not exist or is invisible to this actor
+                correlationId: req-example
+        '409':
+          description: Current claim state, release, ownership or prior action conflicts with the command
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: CONFLICT
+                message: Current claim state, release, ownership or prior action conflicts with the command
+                correlationId: req-example
+      parameters:
+      - name: claimId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^CL-[0-9]{4}-[0-9]{5,}$
+        example: CL-2027-00042
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RejectInput'
+            example:
+              reasonCode: WITHDRAWN_BY_PASSENGER
+              message: Withdrawal request recorded.
+  /rejection-reasons:
+    get:
+      operationId: listRejectionReasons
+      summary: list rejection reasons
+      description: 'Read the configured rejection-code catalog. Specification names the withdrawal reason but does not enumerate
+        every code; obtain remaining catalog from PO rather than inventing authoritative codes.
+
+
+        Release: R1. Authorized actor(s): HANDLER,SENIOR. Requirements: FR-22. Error responses have no protected data.'
+      tags:
+      - R1 claims
+      x-release: R1
+      x-authorized-roles:
+      - HANDLER
+      - SENIOR
+      x-requirements:
+      - FR-22
+      security:
+      - userBearer: []
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ReasonOption'
+              example:
+              - code: WITHDRAWN_BY_PASSENGER
+                label: Withdrawn by passenger
+        '400':
+          description: Invalid or missing input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: VALIDATION_ERROR
+                message: Invalid or missing input
+                correlationId: req-example
+        '401':
+          description: Authentication required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: UNAUTHENTICATED
+                message: Authentication required or invalid credentials
+                correlationId: req-example
+        '403':
+          description: Role, ownership, team or independent-review rule forbids this action
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: FORBIDDEN
+                message: Role, ownership, team or independent-review rule forbids this action
+                correlationId: req-example
+  /claims/{claimId}/appeals:
+    post:
+      operationId: appealClaim
+      summary: appeal claim
+      description: 'Owning passenger; REJECTED, not withdrawn, at most once and within 30 calendar days before close; required
+        reason. Assign active same-team senior with fewest IN_REVIEW claims excluding rejecter; alphabetical tie-break. Record
+        timestamp; R2 resets decision deadline only. Prior appeal or expired window 409.
+
+
+        Release: R1. Authorized actor(s): PASSENGER. Requirements: FR-13,FR-32,FR-60. Error responses have no protected data.'
+      tags:
+      - R1 claims
+      x-release: R1
+      x-authorized-roles:
+      - PASSENGER
+      x-requirements:
+      - FR-13
+      - FR-32
+      - FR-60
+      security:
+      - userBearer: []
+      responses:
+        '201':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClaimReceipt'
+              example:
+                id: CL-2027-00042
+                type: DELAY
+                status: IN_REVIEW
+                submittedAt: '2027-01-05T10:00:00+02:00'
+                updatedAt: '2027-01-05T10:00:00+02:00'
+                approvedAmountCents: null
+                teamId: delays
+        '400':
+          description: Invalid or missing input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: VALIDATION_ERROR
+                message: Invalid or missing input
+                correlationId: req-example
+        '401':
+          description: Authentication required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: UNAUTHENTICATED
+                message: Authentication required or invalid credentials
+                correlationId: req-example
+        '403':
+          description: Role, ownership, team or independent-review rule forbids this action
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: FORBIDDEN
+                message: Role, ownership, team or independent-review rule forbids this action
+                correlationId: req-example
+        '404':
+          description: Resource does not exist or is invisible to this actor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: NOT_FOUND
+                message: Resource does not exist or is invisible to this actor
+                correlationId: req-example
+        '409':
+          description: Current claim state, release, ownership or prior action conflicts with the command
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: CONFLICT
+                message: Current claim state, release, ownership or prior action conflicts with the command
+                correlationId: req-example
+      parameters:
+      - name: claimId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^CL-[0-9]{4}-[0-9]{5,}$
+        example: CL-2027-00042
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AppealInput'
+            example:
+              reason: New information supports reconsideration.
+  /claims/{claimId}/type:
+    patch:
+      operationId: correctClaimType
+      summary: correct claim type
+      description: 'Owner in IN_REVIEW or authorized senior own-team SUBMITTED/IN_REVIEW; required reason, preserve state.
+        SUBMITTED reroutes if needed; IN_REVIEW same-team only in R1, cross-team autoassign least-loaded active senior in
+        R2.
+
+
+        Release: R1+R2. Authorized actor(s): HANDLER,SENIOR. Requirements: BR-05,FR-12,FR-26,FR-60. Error responses have no
+        protected data.'
+      tags:
+      - R1 claims
+      x-release: R1+R2
+      x-authorized-roles:
+      - HANDLER
+      - SENIOR
+      x-requirements:
+      - BR-05
+      - FR-12
+      - FR-26
+      - FR-60
+      security:
+      - userBearer: []
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClaimReceipt'
+              example:
+                id: CL-2027-00042
+                type: CANCELLATION
+                status: IN_REVIEW
+                submittedAt: '2027-01-05T10:00:00+02:00'
+                updatedAt: '2027-01-05T10:00:00+02:00'
+                approvedAmountCents: null
+                teamId: cancellations-boardings
+        '400':
+          description: Invalid or missing input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: VALIDATION_ERROR
+                message: Invalid or missing input
+                correlationId: req-example
+        '401':
+          description: Authentication required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: UNAUTHENTICATED
+                message: Authentication required or invalid credentials
+                correlationId: req-example
+        '403':
+          description: Role, ownership, team or independent-review rule forbids this action
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: FORBIDDEN
+                message: Role, ownership, team or independent-review rule forbids this action
+                correlationId: req-example
+        '404':
+          description: Resource does not exist or is invisible to this actor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: NOT_FOUND
+                message: Resource does not exist or is invisible to this actor
+                correlationId: req-example
+        '409':
+          description: Current claim state, release, ownership or prior action conflicts with the command
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: CONFLICT
+                message: Current claim state, release, ownership or prior action conflicts with the command
+                correlationId: req-example
+      parameters:
+      - name: claimId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^CL-[0-9]{4}-[0-9]{5,}$
+        example: CL-2027-00042
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TypeCorrection'
+            example:
+              type: CANCELLATION
+              reason: Flight type corrected from evidence.
+  /claims/{claimId}/iban:
+    patch:
+      operationId: correctIban
+      summary: correct iban
+      description: 'Only owning passenger; before R3 export or payment registration, never CLOSED. Record event actor/time
+        without previous/new IBAN values. Response omits IBAN; authorized detail read can disclose.
+
+
+        Release: R1. Authorized actor(s): PASSENGER. Requirements: FR-03,FR-60,NFR-09. Error responses have no protected data.'
+      tags:
+      - R1 claims
+      x-release: R1
+      x-authorized-roles:
+      - PASSENGER
+      x-requirements:
+      - FR-03
+      - FR-60
+      - NFR-09
+      security:
+      - userBearer: []
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClaimReceipt'
+              example:
+                id: CL-2027-00042
+                type: DELAY
+                status: PENDING_APPROVAL
+                submittedAt: '2027-01-05T10:00:00+02:00'
+                updatedAt: '2027-01-05T10:00:00+02:00'
+                approvedAmountCents: null
+                teamId: delays
+        '400':
+          description: Invalid or missing input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: VALIDATION_ERROR
+                message: Invalid or missing input
+                correlationId: req-example
+        '401':
+          description: Authentication required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: UNAUTHENTICATED
+                message: Authentication required or invalid credentials
+                correlationId: req-example
+        '403':
+          description: Role, ownership, team or independent-review rule forbids this action
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: FORBIDDEN
+                message: Role, ownership, team or independent-review rule forbids this action
+                correlationId: req-example
+        '404':
+          description: Resource does not exist or is invisible to this actor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: NOT_FOUND
+                message: Resource does not exist or is invisible to this actor
+                correlationId: req-example
+        '409':
+          description: Current claim state, release, ownership or prior action conflicts with the command
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: CONFLICT
+                message: Current claim state, release, ownership or prior action conflicts with the command
+                correlationId: req-example
+      parameters:
+      - name: claimId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^CL-[0-9]{4}-[0-9]{5,}$
+        example: CL-2027-00042
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IbanCorrection'
+            example:
+              iban: GR1601101250000000012300695
+  /claims/{claimId}/payments:
+    post:
+      operationId: registerPayment
+      summary: register payment
+      description: 'APPROVED only; execution date and transaction reference. Derive payable amount and beneficiary/IBAN snapshot
+        from claim; exactly one payment; atomically CLOSED and audit. No bank payment initiation. Paid CLOSED visible in Finance
+        list/detail, second registration 409.
+
+
+        Release: R1. Authorized actor(s): FINANCE. Requirements: FR-03,FR-22,BR-01,BR-02,FR-60. Error responses have no protected
+        data.'
+      tags:
+      - R1 claims
+      x-release: R1
+      x-authorized-roles:
+      - FINANCE
+      x-requirements:
+      - FR-03
+      - FR-22
+      - BR-01
+      - BR-02
+      - FR-60
+      security:
+      - userBearer: []
+      responses:
+        '201':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+              example: *id001
+        '400':
+          description: Invalid or missing input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: VALIDATION_ERROR
+                message: Invalid or missing input
+                correlationId: req-example
+        '401':
+          description: Authentication required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: UNAUTHENTICATED
+                message: Authentication required or invalid credentials
+                correlationId: req-example
+        '403':
+          description: Role, ownership, team or independent-review rule forbids this action
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: FORBIDDEN
+                message: Role, ownership, team or independent-review rule forbids this action
+                correlationId: req-example
+        '404':
+          description: Resource does not exist or is invisible to this actor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: NOT_FOUND
+                message: Resource does not exist or is invisible to this actor
+                correlationId: req-example
+        '409':
+          description: Current claim state, release, ownership or prior action conflicts with the command
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: CONFLICT
+                message: Current claim state, release, ownership or prior action conflicts with the command
+                correlationId: req-example
+      parameters:
+      - name: claimId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^CL-[0-9]{4}-[0-9]{5,}$
+        example: CL-2027-00042
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentInput'
+            example:
+              executionDate: '2027-01-05'
+              transactionReference: DEMO-123
+  /claims/{claimId}/history:
+    get:
+      operationId: getClaimHistory
+      summary: get claim history
+      description: 'Authorized history only and role-filtered fields; Finance on eligible claims only; no IBAN values, messages
+        or internal notes. Staff access logged; history cannot be changed.
+
+
+        Release: R1. Authorized actor(s): HANDLER,SENIOR,FINANCE,DIRECTOR. Requirements: FR-03,FR-60,FR-61,NFR-10. Error responses
+        have no protected data.'
+      tags:
+      - R1 claims
+      x-release: R1
+      x-authorized-roles:
+      - HANDLER
+      - SENIOR
+      - FINANCE
+      - DIRECTOR
+      x-requirements:
+      - FR-03
+      - FR-60
+      - FR-61
+      - NFR-10
+      security:
+      - userBearer: []
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AuditEvent'
+              example:
+              - eventId: event-1
+                eventType: STATUS_CHANGED
+                actorId: handler-1
+                at: '2027-01-05T10:00:00+02:00'
+                oldValue: IN_REVIEW
+                newValue: PENDING_APPROVAL
+              - eventId: event-2
+                eventType: IBAN_CHANGED
+                actorId: passenger-1
+                at: '2027-01-05T10:00:00+02:00'
+        '400':
+          description: Invalid or missing input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: VALIDATION_ERROR
+                message: Invalid or missing input
+                correlationId: req-example
+        '401':
+          description: Authentication required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: UNAUTHENTICATED
+                message: Authentication required or invalid credentials
+                correlationId: req-example
+        '403':
+          description: Role, ownership, team or independent-review rule forbids this action
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: FORBIDDEN
+                message: Role, ownership, team or independent-review rule forbids this action
+                correlationId: req-example
+        '404':
+          description: Resource does not exist or is invisible to this actor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: NOT_FOUND
+                message: Resource does not exist or is invisible to this actor
+                correlationId: req-example
+      parameters:
+      - name: claimId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^CL-[0-9]{4}-[0-9]{5,}$
+        example: CL-2027-00042
+  /internal/jobs/lifecycle:
+    post:
+      operationId: runLifecycleJobs
+      summary: run lifecycle jobs
+      description: 'Worker service credential only. Server time and state determine eligible jobs; at least hourly. Resume
+        AWAITING_INFO after 30 calendar days without reply; close REJECTED after expired appeal period or rejected appeal
+        or withdrawal at next job. Audit system actor; idempotent and stale guards. No request body.
+
+
+        Release: R1. Authorized actor(s): WORKER. Requirements: §5.2,BR-01,FR-60. Error responses have no protected data.'
+      tags:
+      - Internal jobs
+      x-release: R1
+      x-authorized-roles:
+      - WORKER
+      x-requirements:
+      - §5.2
+      - BR-01
+      - FR-60
+      security:
+      - workerBearer: []
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobResult'
+              example:
+                processed: 1
+                skipped: 0
+        '400':
+          description: Invalid or missing input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: VALIDATION_ERROR
+                message: Invalid or missing input
+                correlationId: req-example
+        '401':
+          description: Authentication required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: UNAUTHENTICATED
+                message: Authentication required or invalid credentials
+                correlationId: req-example
+        '403':
+          description: Role, ownership, team or independent-review rule forbids this action
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: FORBIDDEN
+                message: Role, ownership, team or independent-review rule forbids this action
+                correlationId: req-example
+        '409':
+          description: Current claim state, release, ownership or prior action conflicts with the command
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: CONFLICT
+                message: Current claim state, release, ownership or prior action conflicts with the command
+                correlationId: req-example
+  /internal/jobs/deadlines:
+    post:
+      operationId: runDeadlineJobs
+      summary: run deadline jobs
+      description: 'R2 only; service identity; check business-time clocks, 80% warning, first-response breach plus 2 business
+        hours, decision breach plus 1 business day; deduplicate by claim/version/milestone; notify Director only when action
+        still absent. No public state transition or request body.
+
+
+        Release: R2. Authorized actor(s): WORKER. Requirements: FR-40,FR-41,FR-42,BR-10,BR-11,BR-12,BR-13. Error responses
+        have no protected data.'
+      tags:
+      - Internal jobs
+      x-release: R2
+      x-authorized-roles:
+      - WORKER
+      x-requirements:
+      - FR-40
+      - FR-41
+      - FR-42
+      - BR-10
+      - BR-11
+      - BR-12
+      - BR-13
+      security:
+      - workerBearer: []
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobResult'
+              example:
+                processed: 2
+                skipped: 1
+        '400':
+          description: Invalid or missing input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: VALIDATION_ERROR
+                message: Invalid or missing input
+                correlationId: req-example
+        '401':
+          description: Authentication required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: UNAUTHENTICATED
+                message: Authentication required or invalid credentials
+                correlationId: req-example
+        '403':
+          description: Role, ownership, team or independent-review rule forbids this action
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: FORBIDDEN
+                message: Role, ownership, team or independent-review rule forbids this action
+                correlationId: req-example
+        '409':
+          description: Current claim state, release, ownership or prior action conflicts with the command
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: CONFLICT
+                message: Current claim state, release, ownership or prior action conflicts with the command
+                correlationId: req-example
+  /claims/{claimId}/decision-deadline:
+    post:
+      operationId: reviseDecisionDeadline
+      summary: revise decision deadline
+      description: 'R2 only: active same-team senior following decision escalation, only applicable IN_REVIEW (pending approval
+        handled by proposal decision); mandatory message and new future estimated date becomes deadline, escalation flag remains
+        until decision.
+
+
+        Release: R2. Authorized actor(s): SENIOR. Requirements: FR-23,FR-40,FR-42,BR-12. Error responses have no protected
+        data.'
+      tags:
+      - R2 scope
+      x-release: R2
+      x-authorized-roles:
+      - SENIOR
+      x-requirements:
+      - FR-23
+      - FR-40
+      - FR-42
+      - BR-12
+      security:
+      - userBearer: []
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClaimReceipt'
+              example:
+                id: CL-2027-00042
+                type: DELAY
+                status: IN_REVIEW
+                submittedAt: '2027-01-05T10:00:00+02:00'
+                updatedAt: '2027-01-05T10:00:00+02:00'
+                approvedAmountCents: null
+                teamId: delays
+        '400':
+          description: Invalid or missing input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: VALIDATION_ERROR
+                message: Invalid or missing input
+                correlationId: req-example
+        '401':
+          description: Authentication required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: UNAUTHENTICATED
+                message: Authentication required or invalid credentials
+                correlationId: req-example
+        '403':
+          description: Role, ownership, team or independent-review rule forbids this action
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: FORBIDDEN
+                message: Role, ownership, team or independent-review rule forbids this action
+                correlationId: req-example
+        '404':
+          description: Resource does not exist or is invisible to this actor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: NOT_FOUND
+                message: Resource does not exist or is invisible to this actor
+                correlationId: req-example
+        '409':
+          description: Current claim state, release, ownership or prior action conflicts with the command
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: CONFLICT
+                message: Current claim state, release, ownership or prior action conflicts with the command
+                correlationId: req-example
+      parameters:
+      - name: claimId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^CL-[0-9]{4}-[0-9]{5,}$
+        example: CL-2027-00042
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeadlineChange'
+            example:
+              estimatedDecisionAt: '2027-01-08T17:00:00+02:00'
+              message: We need more time to review your claim.
+  /claims/{claimId}/compensation-suggestion:
+    get:
+      operationId: suggestCompensation
+      summary: suggest compensation
+      description: 'R2 only; authorized team staff, calculate from validated stored flight/type data; no suggestion for baggage
+        (manualRequired=true), exceptional circumstances/delay thresholds per §5.4. No automatic decision.
+
+
+        Release: R2. Authorized actor(s): HANDLER,SENIOR. Requirements: FR-17,FR-28,BR-07. Error responses have no protected
+        data.'
+      tags:
+      - R2 scope
+      x-release: R2
+      x-authorized-roles:
+      - HANDLER
+      - SENIOR
+      x-requirements:
+      - FR-17
+      - FR-28
+      - BR-07
+      security:
+      - userBearer: []
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Suggestion'
+              example:
+                amountCents: 60000
+                currency: EUR
+                manualRequired: false
+                rule: distance >3500km, outside intra-EU, eligible
+        '400':
+          description: Invalid or missing input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: VALIDATION_ERROR
+                message: Invalid or missing input
+                correlationId: req-example
+        '401':
+          description: Authentication required or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: UNAUTHENTICATED
+                message: Authentication required or invalid credentials
+                correlationId: req-example
+        '403':
+          description: Role, ownership, team or independent-review rule forbids this action
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: FORBIDDEN
+                message: Role, ownership, team or independent-review rule forbids this action
+                correlationId: req-example
+        '404':
+          description: Resource does not exist or is invisible to this actor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: NOT_FOUND
+                message: Resource does not exist or is invisible to this actor
+                correlationId: req-example
+        '409':
+          description: Current claim state, release, ownership or prior action conflicts with the command
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: CONFLICT
+                message: Current claim state, release, ownership or prior action conflicts with the command
+                correlationId: req-example
+      parameters:
+      - name: claimId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^CL-[0-9]{4}-[0-9]{5,}$
+        example: CL-2027-00042
+components:
+  securitySchemes:
+    userBearer:
+      type: http
+      scheme: bearer
+      description: Authenticated active user; server-side role, claim/team/ownership checks. Token format is a proposed design.
+    workerBearer:
+      type: http
+      scheme: bearer
+      description: Internal Background Worker service identity only; inaccessible to public callers.
+  schemas:
+    Error:
+      type: object
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+          minLength: 1
+        message:
+          type: string
+          minLength: 1
+        correlationId:
+          type: string
+          minLength: 1
+      required:
+      - code
+      - message
+      - correlationId
+    RegisterPassenger:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 1
+          writeOnly: true
+        language:
+          type: string
+          enum:
+          - el
+          - en
+      required:
+      - name
+      - email
+      - password
+      - language
+    Login:
+      type: object
+      additionalProperties: false
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 1
+          writeOnly: true
+      required:
+      - email
+      - password
+    Identity:
+      type: object
+      additionalProperties: false
+      properties:
+        userId:
+          type: string
+          minLength: 1
+        role:
+          type: string
+          enum:
+          - PASSENGER
+          - HANDLER
+          - SENIOR
+          - FINANCE
+          - DIRECTOR
+          - ADMIN
+      required:
+      - userId
+      - role
+    Token:
+      type: object
+      additionalProperties: false
+      properties:
+        accessToken:
+          type: string
+          minLength: 1
+        tokenType:
+          type: string
+          enum:
+          - Bearer
+        expiresIn:
+          type: integer
+          minimum: 1
+        user:
+          $ref: '#/components/schemas/Identity'
+      required:
+      - accessToken
+      - tokenType
+      - expiresIn
+      - user
+    StaffCreate:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+          enum:
+          - HANDLER
+          - SENIOR
+          - FINANCE
+          - DIRECTOR
+          - ADMIN
+        teamId:
+          type: string
+          nullable: true
+        language:
+          type: string
+          enum:
+          - el
+          - en
+      required:
+      - name
+      - email
+      - role
+      - language
+    StaffPatch:
+      type: object
+      additionalProperties: false
+      properties:
+        active:
+          type: boolean
+        role:
+          type: string
+          enum:
+          - HANDLER
+          - SENIOR
+          - FINANCE
+          - DIRECTOR
+          - ADMIN
+        teamId:
+          type: string
+          nullable: true
+      minProperties: 1
+    Staff:
+      type: object
+      additionalProperties: false
+      properties:
+        userId:
+          type: string
+          minLength: 1
+        active:
+          type: boolean
+        role:
+          type: string
+          enum:
+          - PASSENGER
+          - HANDLER
+          - SENIOR
+          - FINANCE
+          - DIRECTOR
+          - ADMIN
+        teamId:
+          type: string
+          nullable: true
+      required:
+      - userId
+      - active
+      - role
+      - teamId
+    ClaimSubmit:
+      type: object
+      additionalProperties: false
+      properties:
+        pnr:
+          type: string
+          minLength: 6
+          maxLength: 6
+        flightNumber:
+          type: string
+          minLength: 1
+        flightDate:
+          type: string
+          format: date
+        type:
+          type: string
+          enum:
+          - DELAY
+          - CANCELLATION
+          - DENIED_BOARDING
+          - BAGGAGE
+        description:
+          type: string
+          minLength: 1
+        beneficiaryName:
+          type: string
+          minLength: 1
+        iban:
+          type: string
+          minLength: 15
+          maxLength: 34
+          description: Normalized IBAN, validate checksum; never log value.
+          writeOnly: true
+        previousClaimId:
+          type: string
+          pattern: ^CL-[0-9]{4}-[0-9]{5,}$
+      required:
+      - pnr
+      - flightNumber
+      - flightDate
+      - type
+      - description
+      - beneficiaryName
+      - iban
+    ClaimSummary:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          pattern: ^CL-[0-9]{4}-[0-9]{5,}$
+        type:
+          type: string
+          enum:
+          - DELAY
+          - CANCELLATION
+          - DENIED_BOARDING
+          - BAGGAGE
+        status:
+          type: string
+          enum:
+          - SUBMITTED
+          - IN_REVIEW
+          - AWAITING_INFO
+          - PENDING_APPROVAL
+          - APPROVED
+          - REJECTED
+          - CLOSED
+        submittedAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        approvedAmountCents:
+          type: integer
+          minimum: 1
+          maximum: 150000
+          description: EUR cents; type-specific limit enforced by server (FR-22).
+          nullable: true
+      required:
+      - id
+      - type
+      - status
+      - submittedAt
+      - updatedAt
+      - approvedAmountCents
+    ClaimReceipt:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          pattern: ^CL-[0-9]{4}-[0-9]{5,}$
+        type:
+          type: string
+          enum:
+          - DELAY
+          - CANCELLATION
+          - DENIED_BOARDING
+          - BAGGAGE
+        status:
+          type: string
+          enum:
+          - SUBMITTED
+          - IN_REVIEW
+          - AWAITING_INFO
+          - PENDING_APPROVAL
+          - APPROVED
+          - REJECTED
+          - CLOSED
+        submittedAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        approvedAmountCents:
+          type: integer
+          minimum: 1
+          maximum: 150000
+          description: EUR cents; type-specific limit enforced by server (FR-22).
+          nullable: true
+        teamId:
+          type: string
+          minLength: 1
+      required:
+      - id
+      - type
+      - status
+      - submittedAt
+      - updatedAt
+      - approvedAmountCents
+      - teamId
+    PassengerView:
+      type: object
+      additionalProperties: false
+      properties:
+        view:
+          type: string
+          enum:
+          - PASSENGER
+        id:
+          type: string
+          pattern: ^CL-[0-9]{4}-[0-9]{5,}$
+        type:
+          type: string
+          enum:
+          - DELAY
+          - CANCELLATION
+          - DENIED_BOARDING
+          - BAGGAGE
+        status:
+          type: string
+          enum:
+          - SUBMITTED
+          - IN_REVIEW
+          - AWAITING_INFO
+          - PENDING_APPROVAL
+          - APPROVED
+          - REJECTED
+          - CLOSED
+        submittedAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        approvedAmountCents:
+          type: integer
+          minimum: 1
+          maximum: 150000
+          description: EUR cents; type-specific limit enforced by server (FR-22).
+          nullable: true
+        pnr:
+          type: string
+          minLength: 1
+        flightNumber:
+          type: string
+          minLength: 1
+        flightDate:
+          type: string
+          format: date
+        description:
+          type: string
+          minLength: 1
+        beneficiaryName:
+          type: string
+          minLength: 1
+        iban:
+          type: string
+          minLength: 15
+          maxLength: 34
+          description: Normalized IBAN, validate checksum; never log value.
+      required:
+      - view
+      - id
+      - type
+      - status
+      - submittedAt
+      - updatedAt
+      - approvedAmountCents
+      - pnr
+      - flightNumber
+      - flightDate
+      - description
+      - beneficiaryName
+      - iban
+    StaffView:
+      type: object
+      additionalProperties: false
+      properties:
+        view:
+          type: string
+          enum:
+          - STAFF
+        id:
+          type: string
+          pattern: ^CL-[0-9]{4}-[0-9]{5,}$
+        type:
+          type: string
+          enum:
+          - DELAY
+          - CANCELLATION
+          - DENIED_BOARDING
+          - BAGGAGE
+        status:
+          type: string
+          enum:
+          - SUBMITTED
+          - IN_REVIEW
+          - AWAITING_INFO
+          - PENDING_APPROVAL
+          - APPROVED
+          - REJECTED
+          - CLOSED
+        submittedAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        approvedAmountCents:
+          type: integer
+          minimum: 1
+          maximum: 150000
+          description: EUR cents; type-specific limit enforced by server (FR-22).
+          nullable: true
+        pnr:
+          type: string
+          minLength: 1
+        flightNumber:
+          type: string
+          minLength: 1
+        flightDate:
+          type: string
+          format: date
+        description:
+          type: string
+          minLength: 1
+        teamId:
+          type: string
+          minLength: 1
+        ownerId:
+          type: string
+          nullable: true
+        pendingProposal:
+          $ref: '#/components/schemas/Proposal'
+      required:
+      - view
+      - id
+      - type
+      - status
+      - submittedAt
+      - updatedAt
+      - approvedAmountCents
+      - pnr
+      - flightNumber
+      - flightDate
+      - description
+      - teamId
+      - ownerId
+      description: For handler/senior in team or Director. Pending proposal is present only while PENDING_APPROVAL; only active
+        independent same-team senior can decide.
+    FinanceView:
+      type: object
+      additionalProperties: false
+      properties:
+        view:
+          type: string
+          enum:
+          - FINANCE
+        id:
+          type: string
+          pattern: ^CL-[0-9]{4}-[0-9]{5,}$
+        type:
+          type: string
+          enum:
+          - DELAY
+          - CANCELLATION
+          - DENIED_BOARDING
+          - BAGGAGE
+        status:
+          type: string
+          enum:
+          - APPROVED
+          - CLOSED
+        submittedAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        approvedAmountCents:
+          type: integer
+          minimum: 1
+          maximum: 150000
+          description: EUR cents; type-specific limit enforced by server (FR-22).
+        beneficiaryName:
+          type: string
+          minLength: 1
+        iban:
+          type: string
+          minLength: 15
+          maxLength: 34
+          description: Normalized IBAN, validate checksum; never log value.
+        paymentRecorded:
+          type: boolean
+        approvalProposalId:
+          type: string
+          nullable: true
+        proposedById:
+          type: string
+          nullable: true
+        confirmedById:
+          type: string
+          nullable: true
+        payment:
+          $ref: '#/components/schemas/Payment'
+      required:
+      - view
+      - id
+      - type
+      - status
+      - submittedAt
+      - updatedAt
+      - approvedAmountCents
+      - beneficiaryName
+      - iban
+      - paymentRecorded
+      - approvalProposalId
+      - proposedById
+      - confirmedById
+      oneOf:
+      - properties:
+          status:
+            type: string
+            enum:
+            - APPROVED
+          paymentRecorded:
+            type: boolean
+            enum:
+            - false
+        not:
+          required:
+          - payment
+      - properties:
+          status:
+            type: string
+            enum:
+            - CLOSED
+          paymentRecorded:
+            type: boolean
+            enum:
+            - true
+        required:
+        - payment
+    ClaimView:
+      oneOf:
+      - $ref: '#/components/schemas/PassengerView'
+      - $ref: '#/components/schemas/StaffView'
+      - $ref: '#/components/schemas/FinanceView'
+      discriminator:
+        propertyName: view
+        mapping:
+          PASSENGER: '#/components/schemas/PassengerView'
+          STAFF: '#/components/schemas/StaffView'
+          FINANCE: '#/components/schemas/FinanceView'
+    QueueItem:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          pattern: ^CL-[0-9]{4}-[0-9]{5,}$
+        type:
+          type: string
+          enum:
+          - DELAY
+          - CANCELLATION
+          - DENIED_BOARDING
+          - BAGGAGE
+        status:
+          type: string
+          enum:
+          - SUBMITTED
+        submittedAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        approvedAmountCents:
+          type: integer
+          minimum: 1
+          maximum: 150000
+          description: EUR cents; type-specific limit enforced by server (FR-22).
+          nullable: true
+        teamId:
+          type: string
+          minLength: 1
+        ownerId:
+          type: string
+          nullable: true
+      required:
+      - id
+      - type
+      - status
+      - submittedAt
+      - updatedAt
+      - approvedAmountCents
+      - teamId
+      - ownerId
+    OwnerChange:
+      type: object
+      additionalProperties: false
+      properties:
+        ownerId:
+          type: string
+          minLength: 1
+      required:
+      - ownerId
+    MessageInput:
+      type: object
+      additionalProperties: false
+      properties:
+        text:
+          type: string
+          minLength: 1
+        withdrawalRequested:
+          type: boolean
+      required:
+      - text
+    Message:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          minLength: 1
+        claimId:
+          type: string
+          pattern: ^CL-[0-9]{4}-[0-9]{5,}$
+        authorId:
+          type: string
+          minLength: 1
+        text:
+          type: string
+          minLength: 1
+        createdAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum:
+          - SUBMITTED
+          - IN_REVIEW
+          - AWAITING_INFO
+          - PENDING_APPROVAL
+          - APPROVED
+          - REJECTED
+          - CLOSED
+      required:
+      - id
+      - claimId
+      - authorId
+      - text
+      - createdAt
+      - status
+    InformationRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        message:
+          type: string
+          minLength: 1
+      required:
+      - message
+    AmountInput:
+      type: object
+      additionalProperties: false
+      properties:
+        amountCents:
+          type: integer
+          minimum: 1
+          maximum: 150000
+          description: EUR cents; type-specific limit enforced by server (FR-22).
+        overrideReason:
+          type: string
+          minLength: 1
+      required:
+      - amountCents
+    Proposal:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          minLength: 1
+        claimId:
+          type: string
+          pattern: ^CL-[0-9]{4}-[0-9]{5,}$
+        amountCents:
+          type: integer
+          minimum: 40001
+          maximum: 150000
+          description: EUR cents; type-specific limit enforced by server (FR-22).
+        proposedById:
+          type: string
+          minLength: 1
+        status:
+          type: string
+          enum:
+          - PENDING
+          - CONFIRMED
+          - RETURNED
+        decidedById:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        decidedAt:
+          type: string
+          format: date-time
+          nullable: true
+        comment:
+          type: string
+          nullable: true
+      required:
+      - id
+      - claimId
+      - amountCents
+      - proposedById
+      - status
+      - decidedById
+      - createdAt
+    ProposalDecision:
+      oneOf:
+      - type: object
+        additionalProperties: false
+        properties:
+          decision:
+            type: string
+            enum:
+            - CONFIRM
+        required:
+        - decision
+      - type: object
+        additionalProperties: false
+        properties:
+          decision:
+            type: string
+            enum:
+            - RETURN
+          comment:
+            type: string
+            minLength: 1
+        required:
+        - decision
+        - comment
+    RejectInput:
+      type: object
+      additionalProperties: false
+      properties:
+        reasonCode:
+          type: string
+          minLength: 1
+        message:
+          type: string
+          minLength: 1
+      required:
+      - reasonCode
+      - message
+    AppealInput:
+      type: object
+      additionalProperties: false
+      properties:
+        reason:
+          type: string
+          minLength: 1
+      required:
+      - reason
+    TypeCorrection:
+      type: object
+      additionalProperties: false
+      properties:
+        type:
+          type: string
+          enum:
+          - DELAY
+          - CANCELLATION
+          - DENIED_BOARDING
+          - BAGGAGE
+        reason:
+          type: string
+          minLength: 1
+      required:
+      - type
+      - reason
+    IbanCorrection:
+      type: object
+      additionalProperties: false
+      properties:
+        iban:
+          type: string
+          minLength: 15
+          maxLength: 34
+          description: Normalized IBAN, validate checksum; never log value.
+          writeOnly: true
+      required:
+      - iban
+    PaymentInput:
+      type: object
+      additionalProperties: false
+      properties:
+        executionDate:
+          type: string
+          format: date
+        transactionReference:
+          type: string
+          minLength: 1
+      required:
+      - executionDate
+      - transactionReference
+    Payment:
+      type: object
+      additionalProperties: false
+      properties:
+        paymentId:
+          type: string
+          minLength: 1
+        claimId:
+          type: string
+          pattern: ^CL-[0-9]{4}-[0-9]{5,}$
+        amountCents:
+          type: integer
+          minimum: 1
+          maximum: 150000
+          description: EUR cents; type-specific limit enforced by server (FR-22).
+        executionDate:
+          type: string
+          format: date
+        transactionReference:
+          type: string
+          minLength: 1
+        recordedById:
+          type: string
+          minLength: 1
+        status:
+          type: string
+          enum:
+          - CLOSED
+      required:
+      - paymentId
+      - claimId
+      - amountCents
+      - executionDate
+      - transactionReference
+      - recordedById
+      - status
+    AuditEvent:
+      oneOf:
+      - type: object
+        additionalProperties: false
+        properties:
+          eventId:
+            type: string
+            minLength: 1
+          eventType:
+            type: string
+            enum:
+            - IBAN_CHANGED
+          actorId:
+            type: string
+            minLength: 1
+          at:
+            type: string
+            format: date-time
+        required:
+        - eventId
+        - eventType
+        - actorId
+        - at
+      - type: object
+        additionalProperties: false
+        properties:
+          eventId:
+            type: string
+            minLength: 1
+          eventType:
+            type: string
+            enum:
+            - CREATED
+            - STATUS_CHANGED
+            - ASSIGNMENT_CHANGED
+            - TYPE_CHANGED
+            - AMOUNT_CHANGED
+            - PROPOSAL_CREATED
+            - PROPOSAL_DECIDED
+            - PAYMENT_RECORDED
+            - APPEAL_RECORDED
+          actorId:
+            type: string
+            minLength: 1
+          at:
+            type: string
+            format: date-time
+          oldValue:
+            type: string
+            nullable: true
+          newValue:
+            type: string
+            nullable: true
+        required:
+        - eventId
+        - eventType
+        - actorId
+        - at
+        - oldValue
+        - newValue
+      description: Values for non-IBAN changes only; never raw or masked IBAN, credentials, or message body.
+    JobResult:
+      type: object
+      additionalProperties: false
+      properties:
+        processed:
+          type: integer
+          minimum: 0
+        skipped:
+          type: integer
+          minimum: 0
+      required:
+      - processed
+      - skipped
+    DeadlineChange:
+      type: object
+      additionalProperties: false
+      properties:
+        estimatedDecisionAt:
+          type: string
+          format: date-time
+        message:
+          type: string
+          minLength: 1
+      required:
+      - estimatedDecisionAt
+      - message
+    Suggestion:
+      type: object
+      additionalProperties: false
+      properties:
+        amountCents:
+          type: integer
+          minimum: 0
+          nullable: true
+        currency:
+          type: string
+          enum:
+          - EUR
+        manualRequired:
+          type: boolean
+        rule:
+          type: string
+          minLength: 1
+      required:
+      - amountCents
+      - currency
+      - manualRequired
+      - rule
+    ReasonOption:
+      type: object
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+          minLength: 1
+        label:
+          type: string
+          minLength: 1
+      required:
+      - code
+      - label
